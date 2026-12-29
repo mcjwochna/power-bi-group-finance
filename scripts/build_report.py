@@ -140,11 +140,12 @@ SLICERS = [("Year", "Calendar", "Year", 2026, 130), ("Month", "Calendar", "Month
            ("Company", "Company", "Company", None, 200), ("Currency", "Reporting Currency", "Currency", "EUR", 130)]
 
 
-def button(page, key, box, text, target, alt, fill=AMBER, hover="#FFCB69", color=NAVY, bold=True):
-    """Button that opens another page. text: a measure name or plain text."""
+def button(page, key, box, text, target, alt, fill=AMBER, hover="#FFCB69", color=NAVY, bold=True, bookmark=None):
+    """Button that opens another page or applies a bookmark. text: a measure name or plain text."""
+    link = dict(type=lit("Bookmark"), bookmark=lit(bookmark)) if bookmark else dict(type=lit("PageNavigation"), navigationSection=lit(uid("page " + target)))
     value = {"expr": mea(text)} if text == "Data Checks Button" else lit(text)
     page.add(key, "actionButton", box, alt, howCreated="InsertVisualButton",
-             container={**BARE, "visualLink": [props(show=lit(True), type=lit("PageNavigation"), navigationSection=lit(uid("page " + target)))]},
+             container={**BARE, "visualLink": [props(show=lit(True), **link)]},
              objects={"icon": [props({"id": "default"}, shapeType=lit("blank"))],
                       "shape": [props(tileShape=lit("rectangleRounded"), rectangleRoundedCurve=lit(8))],
                       "outline": [props(show=lit(False))],
@@ -193,6 +194,37 @@ def header(page, slicers=("Year", "Month", "Company", "Currency"), subtitle="Pag
                           **({"general": [props(**general)]} if general else {})},
                  syncGroup={"groupName": label, "fieldChanges": True, "filterChanges": True})
         x -= 16
+
+
+def add_reset(page):
+    """Button left of the slicers that applies the bookmark with the default filters of the page."""
+    left = min(v["position"]["x"] for v in page.visuals if v["visual"]["visualType"] == "slicer")
+    button(page, "reset", (left - 16 - 130, 114, 130, 32), "Reset filters", None, "Reset the filters to the default values",
+           fill="#E3EDF8", hover=SKY, color=HEAD, bookmark=uid("bookmark " + page.name))
+
+
+def reset_bookmark(page):
+    """Default slicer values and no selected bars. Each page has its own bookmark, because a bookmark belongs to one page."""
+    state = {}
+    for item in page.visuals:
+        visual = item["visual"]
+        kind = visual["visualType"]
+        if kind not in ("slicer", "clusteredBarChart", "clusteredColumnChart"):
+            continue  # a matrix would lose its open rows
+        single = {"visualType": kind, "objects": {}}
+        # A bookmark replaces the sort order and the filters of a visual, so it has to repeat them.
+        if "sortDefinition" in visual["query"]:
+            single["orderBy"] = [{"Direction": 2 if s["direction"] == "Descending" else 1, "Expression": s["field"]}
+                                 for s in visual["query"]["sortDefinition"]["sort"]]
+        if kind == "slicer":
+            default = visual["objects"].get("general")
+            single["objects"] = {"merge": {"general": default}} if default else {"remove": [{"object": "general", "property": "filter"}]}
+        filters = [{"name": f["name"], "type": f["type"], "filter": f["filter"], "expression": f["field"], "howCreated": 1}
+                   for f in item.get("filterConfig", {}).get("filters", [])]
+        state[item["name"]] = ({"filters": {"byExpr": filters}} if filters else {}) | {"singleVisual": single}
+    return {"$schema": SCHEMA + "definition/bookmark/2.1.0/schema.json", "displayName": f"Reset {page.name}", "name": uid("bookmark " + page.name),
+            "options": {"applyOnlyToTargetVisuals": True, "targetVisualNames": list(state)},
+            "explorationState": {"version": "1.3", "activeSection": page.id, "sections": {page.id: {"visualContainers": state}}}}
 
 
 KEYS = [("Net Sales", "Net sales"), ("Gross Margin", "Gross margin"), ("EBITDA", "EBITDA"), ("Net Profit", "Net profit")]
@@ -451,6 +483,8 @@ def write(path, content):
 
 if __name__ == "__main__":
     pages = [overview(), statement(), budget(), checks()]
+    for page in pages:
+        add_reset(page)
     definition = REPORT / "definition"
     for old in definition.rglob("*.json"):  # files only: OneDrive can lock a folder that is being deleted
         old.unlink()
@@ -476,6 +510,11 @@ if __name__ == "__main__":
                      "defaultDrillFilterOtherVisuals": True, "useEnhancedTooltips": True}})
     write(definition / "pages" / "pages.json", {"$schema": SCHEMA + "definition/pagesMetadata/1.0.0/schema.json",
                                                 "pageOrder": [p.id for p in pages], "activePageName": pages[0].id})
+    bookmarks = [reset_bookmark(page) for page in pages]
+    write(definition / "bookmarks" / "bookmarks.json", {"$schema": SCHEMA + "definition/bookmarksMetadata/1.0.0/schema.json",
+                                                        "items": [{"name": b["name"]} for b in bookmarks]})
+    for bookmark in bookmarks:
+        write(definition / "bookmarks" / f"{bookmark['name']}.bookmark.json", bookmark)
     for page in pages:
         extra_page = page.name == "Data checks"  # hidden: readers open it with the amber button
         picture = BACKGROUND_CHECKS if extra_page else BACKGROUND
