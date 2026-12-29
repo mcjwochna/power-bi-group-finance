@@ -4,6 +4,8 @@ A Power BI report that replaces a crowded spreadsheet: four data sources, one se
 
 > Tested in Power BI Desktop on 28 December 2026. See [Test result](#test-result). The company (Tarnfell Group) is fictional and all data is synthetic, but the problems are real: I solve problems like these in my work.
 
+**[Open the live report](https://app.powerbi.com/view?r=eyJrIjoiMzE5NzFkNTMtZTk5OC00ZGRjLWE2N2EtOTIwMjY4ODEwNDgxIiwidCI6ImZjMmExOTRlLTZlZGYtNDI3Ny04NzdmLTVkOGM4ZGZlZTJjMyIsImMiOjl9)** in the browser. You do not need an account. The live report is available until 25 February 2027, because it runs on a trial version of Microsoft Fabric. It has no mobile layout, so it may be harder to read on a phone.
+
 ![Overview page of the report](docs/report-after.png)
 
 ## The problem
@@ -70,7 +72,7 @@ The page **Data checks** shows these 31 records. It is hidden from the menu and 
 
 ### Incremental refresh
 
-The table `Sales` has a refresh policy. It keeps three full years and the current one, and loads again the current month and the three months before it. I simulated the arrival of November 2026:
+The table `Sales` has a refresh policy. It keeps three full years and the current one, and loads again only the latest months. I simulated the arrival of November 2026:
 
 | Refresh of the order lines | Files | Rows | Time |
 |---|---|---|---|
@@ -80,7 +82,7 @@ The table `Sales` has a refresh policy. It keeps three full years and the curren
 - The totals by month and company are the same after both: 105 rows, 0 differences.
 - Median of five runs, Power BI Desktop on one laptop, 29 December 2026. The script `incremental.ps1` creates the partitions in the local model.
 - I repeated the test on the same day: 9.2 s for the full load and 1.8 s for the incremental one.
-- I have not run it in the Power BI service yet.
+- It also works in the Power BI service. On 29 December 2026, the second refresh loaded again only the 3 latest of 9 partitions. There the model reads the same files from this repository.
 
 ### Repeat the tests
 
@@ -156,7 +158,7 @@ python scripts\build_report.py
 
 - The prepared totals work only with date, company and currency. Sales by product read the order lines, but look up the rate once for each month and currency.
 - Incremental refresh covers only the order lines. The other tables are small and load in full, and the prepared totals are calculated again at each refresh.
-- A correction of an older month needs a full load. The incremental refresh sees only the current month and the three before it.
+- A correction of an older month needs a full load. The incremental refresh sees only the latest months.
 - There are no access rules (row-level security).
 - The budget covers only 2026.
 
