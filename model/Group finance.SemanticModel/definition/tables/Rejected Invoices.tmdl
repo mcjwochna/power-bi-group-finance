@@ -1,0 +1,92 @@
+/// Supplier invoices that the statement leaves out: copies and wrong dates. Feeds Data Checks.
+table 'Rejected Invoices'
+	isHidden
+	lineageTag: 51f7a6db-c28d-5f96-850d-96987e56b4c1
+
+	column 'Invoice No'
+		dataType: string
+		lineageTag: 86aa208d-75ee-586a-8d32-cf057bc6f503
+		summarizeBy: none
+		sourceColumn: Invoice No
+
+		annotation SummarizationSetBy = User
+
+	column Supplier
+		dataType: string
+		lineageTag: dd2b6dde-b679-53aa-b9f5-6d050d8d8fd8
+		summarizeBy: none
+		sourceColumn: Supplier
+
+		annotation SummarizationSetBy = User
+
+	column 'Company Code'
+		dataType: string
+		lineageTag: 103bf454-d074-5635-a10f-97de94e3e3e9
+		summarizeBy: none
+		sourceColumn: Company Code
+
+		annotation SummarizationSetBy = User
+
+	column Category
+		dataType: string
+		lineageTag: 228d891a-33f8-558b-ac13-9671a2bb8a05
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = User
+
+	column 'Statement Line'
+		dataType: string
+		lineageTag: a78d5ac5-e950-5f45-b8e9-60c579de8f84
+		summarizeBy: none
+		sourceColumn: Statement Line
+
+		annotation SummarizationSetBy = User
+
+	column 'Invoice Date'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: bf014797-1ddb-53f3-acb5-079904a8333f
+		summarizeBy: none
+		sourceColumn: Invoice Date
+
+		annotation SummarizationSetBy = User
+
+	column Amount
+		dataType: double
+		formatString: #,0.00
+		lineageTag: a573ff25-d127-5041-852c-ccfd913fd150
+		summarizeBy: none
+		sourceColumn: Amount
+
+		annotation SummarizationSetBy = User
+
+	column 'Currency Code'
+		dataType: string
+		lineageTag: 579316c0-1f18-55df-8add-7c6dc053fe37
+		summarizeBy: none
+		sourceColumn: Currency Code
+
+		annotation SummarizationSetBy = User
+
+	column Reason
+		dataType: string
+		lineageTag: 28dc06be-de75-5092-bc7a-ba2f8db08f9e
+		summarizeBy: none
+		sourceColumn: Reason
+
+		annotation SummarizationSetBy = User
+
+	partition 'Rejected Invoices' = m
+		mode: import
+		queryGroup: '4 Fact tables'
+		source =
+				let
+				    Source = #"Checked invoices",
+				    Rejected = Table.SelectRows(Source, each [Reason] <> null),
+				    Result = Table.SelectColumns(Rejected, {"Invoice No", "Supplier", "Company Code", "Category", "Statement Line", "Invoice Date", "Amount", "Currency Code", "Reason"})
+				in
+				    Result
+
+	annotation PBI_ResultType = Table
+

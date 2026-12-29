@@ -1,0 +1,1205 @@
+{
+ "records": [
+  {
+   "id": "recsup001601",
+   "fields": {
+    "Invoice No": "INV-2594",
+    "Supplier": "Parcelo",
+    "Company": "RTL",
+    "Category": "Shipping",
+    "Invoice Date": "2025-07-10",
+    "Amount": 3413.3,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001602",
+   "fields": {
+    "Invoice No": "INV-2595",
+    "Supplier": "BoxLane",
+    "Company": "RTL",
+    "Category": "Shipping",
+    "Invoice Date": "2025-07-04",
+    "Amount": 3680.19,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001603",
+   "fields": {
+    "Invoice No": "INV-2596",
+    "Supplier": "BoxLane",
+    "Company": "RTL",
+    "Category": "Shipping",
+    "Invoice Date": "2025-07-20",
+    "Amount": 15550.96,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001604",
+   "fields": {
+    "Invoice No": "INV-2597",
+    "Supplier": "BoxLane",
+    "Company": "RTL",
+    "Category": "Shipping",
+    "Invoice Date": "2025-07-09",
+    "Amount": 6442.04,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001605",
+   "fields": {
+    "Invoice No": "INV-2598",
+    "Supplier": "Parcelo",
+    "Company": "RTL",
+    "Category": "Shipping",
+    "Invoice Date": "2025-07-07",
+    "Amount": 9049.98,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001606",
+   "fields": {
+    "Invoice No": "INV-2599",
+    "Supplier": "Northway Freight",
+    "Company": "RTL",
+    "Category": "Shipping",
+    "Invoice Date": "2025-07-30",
+    "Amount": 8697.44,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001607",
+   "fields": {
+    "Invoice No": "INV-2600",
+    "Supplier": "Cardwell Pay",
+    "Company": "RTL",
+    "Category": "Payment fees",
+    "Invoice Date": "2025-07-04",
+    "Amount": 6816.9,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001608",
+   "fields": {
+    "Invoice No": "INV-2601",
+    "Supplier": "Paylane Services",
+    "Company": "RTL",
+    "Category": "Payment fees",
+    "Invoice Date": "2025-07-17",
+    "Amount": 5305.36,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001609",
+   "fields": {
+    "Invoice No": "INV-2602",
+    "Supplier": "Paylane Services",
+    "Company": "RTL",
+    "Category": "Payment fees",
+    "Invoice Date": "2025-07-13",
+    "Amount": 3383.59,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001610",
+   "fields": {
+    "Invoice No": "INV-2603",
+    "Supplier": "Voltara Energy",
+    "Company": "RTL",
+    "Category": "Utilities",
+    "Invoice Date": "2025-07-21",
+    "Amount": 5731.32,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001611",
+   "fields": {
+    "Invoice No": "INV-2604",
+    "Supplier": "Clearbrook Water",
+    "Company": "RTL",
+    "Category": "Utilities",
+    "Invoice Date": "2025-07-27",
+    "Amount": 3746.15,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001612",
+   "fields": {
+    "Invoice No": "INV-2605",
+    "Supplier": "Voltara Energy",
+    "Company": "RTL",
+    "Category": "Utilities",
+    "Invoice Date": "2025-07-15",
+    "Amount": 1977.03,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001613",
+   "fields": {
+    "Invoice No": "INV-2606",
+    "Supplier": "Voltara Energy",
+    "Company": "RTL",
+    "Category": "Utilities",
+    "Invoice Date": "2025-07-13",
+    "Amount": 1056.14,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001614",
+   "fields": {
+    "Invoice No": "INV-2607",
+    "Supplier": "Adloom",
+    "Company": "RTL",
+    "Category": "Online ads",
+    "Invoice Date": "2025-07-12",
+    "Amount": 6012.04,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001615",
+   "fields": {
+    "Invoice No": "INV-2608",
+    "Supplier": "Searchlight Media",
+    "Company": "RTL",
+    "Category": "Online ads",
+    "Invoice Date": "2025-07-30",
+    "Amount": 13778.0,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001616",
+   "fields": {
+    "Invoice No": "INV-2609",
+    "Supplier": "Adloom",
+    "Company": "RTL",
+    "Category": "Online ads",
+    "Invoice Date": "2025-07-05",
+    "Amount": 7612.27,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001617",
+   "fields": {
+    "Invoice No": "INV-2610",
+    "Supplier": "Searchlight Media",
+    "Company": "RTL",
+    "Category": "Online ads",
+    "Invoice Date": "2025-07-05",
+    "Amount": 20722.67,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001618",
+   "fields": {
+    "Invoice No": "INV-2611",
+    "Supplier": "Adloom",
+    "Company": "RTL",
+    "Category": "Online ads",
+    "Invoice Date": "2025-07-15",
+    "Amount": 9111.31,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001619",
+   "fields": {
+    "Invoice No": "INV-2612",
+    "Supplier": "Trailfest",
+    "Company": "RTL",
+    "Category": "Events",
+    "Invoice Date": "2025-07-20",
+    "Amount": 8775.83,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001620",
+   "fields": {
+    "Invoice No": "INV-2613",
+    "Supplier": "Trailfest",
+    "Company": "RTL",
+    "Category": "Events",
+    "Invoice Date": "2025-07-05",
+    "Amount": 5241.99,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001621",
+   "fields": {
+    "Invoice No": "INV-2614",
+    "Supplier": "Shopframe",
+    "Company": "RTL",
+    "Category": "Software",
+    "Invoice Date": "2025-07-10",
+    "Amount": 2410.23,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001622",
+   "fields": {
+    "Invoice No": "INV-2615",
+    "Supplier": "Shopframe",
+    "Company": "RTL",
+    "Category": "Software",
+    "Invoice Date": "2025-07-22",
+    "Amount": 2404.61,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001623",
+   "fields": {
+    "Invoice No": "INV-2616",
+    "Supplier": "Ledgerly",
+    "Company": "RTL",
+    "Category": "Software",
+    "Invoice Date": "2025-07-06",
+    "Amount": 3307.25,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001624",
+   "fields": {
+    "Invoice No": "INV-2617",
+    "Supplier": "Stackwell",
+    "Company": "RTL",
+    "Category": "Software",
+    "Invoice Date": "2025-07-13",
+    "Amount": 2731.63,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001625",
+   "fields": {
+    "Invoice No": "INV-2618",
+    "Supplier": "Marlowe Audit",
+    "Company": "RTL",
+    "Category": "Professional services",
+    "Invoice Date": "2025-07-22",
+    "Amount": 4244.74,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001626",
+   "fields": {
+    "Invoice No": "INV-2619",
+    "Supplier": "Finch Legal",
+    "Company": "RTL",
+    "Category": "Professional services",
+    "Invoice Date": "2025-07-02",
+    "Amount": 6767.38,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001627",
+   "fields": {
+    "Invoice No": "INV-2620",
+    "Supplier": "Harbourline Cover",
+    "Company": "RTL",
+    "Category": "Insurance",
+    "Invoice Date": "2025-07-14",
+    "Amount": 4885.01,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001628",
+   "fields": {
+    "Invoice No": "INV-2621",
+    "Supplier": "Staywell Rooms",
+    "Company": "RTL",
+    "Category": "Travel",
+    "Invoice Date": "2025-07-24",
+    "Amount": 1490.53,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001629",
+   "fields": {
+    "Invoice No": "INV-2622",
+    "Supplier": "Railhop",
+    "Company": "RTL",
+    "Category": "Travel",
+    "Invoice Date": "2025-07-18",
+    "Amount": 819.16,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001630",
+   "fields": {
+    "Invoice No": "INV-2623",
+    "Supplier": "Staywell Rooms",
+    "Company": "RTL",
+    "Category": "Travel",
+    "Invoice Date": "2025-07-29",
+    "Amount": 3037.33,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001631",
+   "fields": {
+    "Invoice No": "INV-2624",
+    "Supplier": "Parcelo",
+    "Company": "UKI",
+    "Category": "Shipping",
+    "Invoice Date": "2025-07-29",
+    "Amount": 2944.91,
+    "Currency": "GBP"
+   }
+  },
+  {
+   "id": "recsup001632",
+   "fields": {
+    "Invoice No": "INV-2625",
+    "Supplier": "BoxLane",
+    "Company": "UKI",
+    "Category": "Shipping",
+    "Invoice Date": "2025-07-27",
+    "Amount": 2832.76,
+    "Currency": "GBP"
+   }
+  },
+  {
+   "id": "recsup001633",
+   "fields": {
+    "Invoice No": "INV-2626",
+    "Supplier": "Parcelo",
+    "Company": "UKI",
+    "Category": "Shipping",
+    "Invoice Date": "2025-07-23",
+    "Amount": 2163.58,
+    "Currency": "GBP"
+   }
+  },
+  {
+   "id": "recsup001634",
+   "fields": {
+    "Invoice No": "INV-2627",
+    "Supplier": "Parcelo",
+    "Company": "UKI",
+    "Category": "Shipping",
+    "Invoice Date": "2025-07-09",
+    "Amount": 2759.17,
+    "Currency": "GBP"
+   }
+  },
+  {
+   "id": "recsup001635",
+   "fields": {
+    "Invoice No": "INV-2628",
+    "Supplier": "Parcelo",
+    "Company": "UKI",
+    "Category": "Shipping",
+    "Invoice Date": "2025-07-18",
+    "Amount": 5420.7,
+    "Currency": "GBP"
+   }
+  },
+  {
+   "id": "recsup001636",
+   "fields": {
+    "Invoice No": "INV-2629",
+    "Supplier": "Northway Freight",
+    "Company": "UKI",
+    "Category": "Shipping",
+    "Invoice Date": "2025-07-06",
+    "Amount": 2154.62,
+    "Currency": "GBP"
+   }
+  },
+  {
+   "id": "recsup001637",
+   "fields": {
+    "Invoice No": "INV-2630",
+    "Supplier": "Cardwell Pay",
+    "Company": "UKI",
+    "Category": "Payment fees",
+    "Invoice Date": "2025-07-15",
+    "Amount": 881.27,
+    "Currency": "GBP"
+   }
+  },
+  {
+   "id": "recsup001638",
+   "fields": {
+    "Invoice No": "INV-2631",
+    "Supplier": "Paylane Services",
+    "Company": "UKI",
+    "Category": "Payment fees",
+    "Invoice Date": "2025-07-22",
+    "Amount": 2228.55,
+    "Currency": "GBP"
+   }
+  },
+  {
+   "id": "recsup001639",
+   "fields": {
+    "Invoice No": "INV-2632",
+    "Supplier": "Paylane Services",
+    "Company": "UKI",
+    "Category": "Payment fees",
+    "Invoice Date": "2025-07-18",
+    "Amount": 2095.86,
+    "Currency": "GBP"
+   }
+  },
+  {
+   "id": "recsup001640",
+   "fields": {
+    "Invoice No": "INV-2633",
+    "Supplier": "Voltara Energy",
+    "Company": "UKI",
+    "Category": "Utilities",
+    "Invoice Date": "2025-07-05",
+    "Amount": 873.79,
+    "Currency": "GBP"
+   }
+  },
+  {
+   "id": "recsup001641",
+   "fields": {
+    "Invoice No": "INV-2634",
+    "Supplier": "Clearbrook Water",
+    "Company": "UKI",
+    "Category": "Utilities",
+    "Invoice Date": "2025-07-18",
+    "Amount": 1097.73,
+    "Currency": "GBP"
+   }
+  },
+  {
+   "id": "recsup001642",
+   "fields": {
+    "Invoice No": "INV-2635",
+    "Supplier": "Clearbrook Water",
+    "Company": "UKI",
+    "Category": "Utilities",
+    "Invoice Date": "2025-07-24",
+    "Amount": 1134.5,
+    "Currency": "GBP"
+   }
+  },
+  {
+   "id": "recsup001643",
+   "fields": {
+    "Invoice No": "INV-2636",
+    "Supplier": "Clearbrook Water",
+    "Company": "UKI",
+    "Category": "Utilities",
+    "Invoice Date": "2025-07-11",
+    "Amount": 1845.07,
+    "Currency": "GBP"
+   }
+  },
+  {
+   "id": "recsup001644",
+   "fields": {
+    "Invoice No": "INV-2637",
+    "Supplier": "Adloom",
+    "Company": "UKI",
+    "Category": "Online ads",
+    "Invoice Date": "2025-07-08",
+    "Amount": 4956.56,
+    "Currency": "GBP"
+   }
+  },
+  {
+   "id": "recsup001645",
+   "fields": {
+    "Invoice No": "INV-2638",
+    "Supplier": "Adloom",
+    "Company": "UKI",
+    "Category": "Online ads",
+    "Invoice Date": "2025-07-17",
+    "Amount": 4663.32,
+    "Currency": "GBP"
+   }
+  },
+  {
+   "id": "recsup001646",
+   "fields": {
+    "Invoice No": "INV-2639",
+    "Supplier": "Searchlight Media",
+    "Company": "UKI",
+    "Category": "Online ads",
+    "Invoice Date": "2025-07-29",
+    "Amount": 5538.26,
+    "Currency": "GBP"
+   }
+  },
+  {
+   "id": "recsup001647",
+   "fields": {
+    "Invoice No": "INV-2640",
+    "Supplier": "Adloom",
+    "Company": "UKI",
+    "Category": "Online ads",
+    "Invoice Date": "2025-07-03",
+    "Amount": 1599.2,
+    "Currency": "GBP"
+   }
+  },
+  {
+   "id": "recsup001648",
+   "fields": {
+    "Invoice No": "INV-2641",
+    "Supplier": "Searchlight Media",
+    "Company": "UKI",
+    "Category": "Online ads",
+    "Invoice Date": "2025-07-30",
+    "Amount": 2508.73,
+    "Currency": "GBP"
+   }
+  },
+  {
+   "id": "recsup001649",
+   "fields": {
+    "Invoice No": "INV-2642",
+    "Supplier": "Summit Days",
+    "Company": "UKI",
+    "Category": "Events",
+    "Invoice Date": "2025-07-18",
+    "Amount": 1936.15,
+    "Currency": "GBP"
+   }
+  },
+  {
+   "id": "recsup001650",
+   "fields": {
+    "Invoice No": "INV-2643",
+    "Supplier": "Trailfest",
+    "Company": "UKI",
+    "Category": "Events",
+    "Invoice Date": "2025-07-02",
+    "Amount": 3290.98,
+    "Currency": "GBP"
+   }
+  },
+  {
+   "id": "recsup001651",
+   "fields": {
+    "Invoice No": "INV-2644",
+    "Supplier": "Ledgerly",
+    "Company": "UKI",
+    "Category": "Software",
+    "Invoice Date": "2025-07-15",
+    "Amount": 644.5,
+    "Currency": "GBP"
+   }
+  },
+  {
+   "id": "recsup001652",
+   "fields": {
+    "Invoice No": "INV-2645",
+    "Supplier": "Shopframe",
+    "Company": "UKI",
+    "Category": "Software",
+    "Invoice Date": "2025-07-06",
+    "Amount": 473.05,
+    "Currency": "GBP"
+   }
+  },
+  {
+   "id": "recsup001653",
+   "fields": {
+    "Invoice No": "INV-2646",
+    "Supplier": "Shopframe",
+    "Company": "UKI",
+    "Category": "Software",
+    "Invoice Date": "2025-07-25",
+    "Amount": 1898.58,
+    "Currency": "GBP"
+   }
+  },
+  {
+   "id": "recsup001654",
+   "fields": {
+    "Invoice No": "INV-2647",
+    "Supplier": "Ledgerly",
+    "Company": "UKI",
+    "Category": "Software",
+    "Invoice Date": "2025-07-07",
+    "Amount": 1477.8,
+    "Currency": "GBP"
+   }
+  },
+  {
+   "id": "recsup001655",
+   "fields": {
+    "Invoice No": "INV-2648",
+    "Supplier": "Finch Legal",
+    "Company": "UKI",
+    "Category": "Professional services",
+    "Invoice Date": "2025-07-13",
+    "Amount": 1408.42,
+    "Currency": "GBP"
+   }
+  },
+  {
+   "id": "recsup001656",
+   "fields": {
+    "Invoice No": "INV-2649",
+    "Supplier": "Finch Legal",
+    "Company": "UKI",
+    "Category": "Professional services",
+    "Invoice Date": "2025-07-23",
+    "Amount": 2456.26,
+    "Currency": "GBP"
+   }
+  },
+  {
+   "id": "recsup001657",
+   "fields": {
+    "Invoice No": "INV-2650",
+    "Supplier": "Harbourline Cover",
+    "Company": "UKI",
+    "Category": "Insurance",
+    "Invoice Date": "2025-07-07",
+    "Amount": 1797.93,
+    "Currency": "GBP"
+   }
+  },
+  {
+   "id": "recsup001658",
+   "fields": {
+    "Invoice No": "INV-2651",
+    "Supplier": "Staywell Rooms",
+    "Company": "UKI",
+    "Category": "Travel",
+    "Invoice Date": "2025-07-25",
+    "Amount": 866.16,
+    "Currency": "GBP"
+   }
+  },
+  {
+   "id": "recsup001659",
+   "fields": {
+    "Invoice No": "INV-2652",
+    "Supplier": "Staywell Rooms",
+    "Company": "UKI",
+    "Category": "Travel",
+    "Invoice Date": "2025-07-10",
+    "Amount": 514.49,
+    "Currency": "GBP"
+   }
+  },
+  {
+   "id": "recsup001660",
+   "fields": {
+    "Invoice No": "INV-2653",
+    "Supplier": "Railhop",
+    "Company": "UKI",
+    "Category": "Travel",
+    "Invoice Date": "2025-07-02",
+    "Amount": 764.68,
+    "Currency": "GBP"
+   }
+  },
+  {
+   "id": "recsup001661",
+   "fields": {
+    "Invoice No": "INV-2654",
+    "Supplier": "Northway Freight",
+    "Company": "ONL",
+    "Category": "Shipping",
+    "Invoice Date": "2025-08-22",
+    "Amount": 7157.82,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001662",
+   "fields": {
+    "Invoice No": "INV-2655",
+    "Supplier": "BoxLane",
+    "Company": "ONL",
+    "Category": "Shipping",
+    "Invoice Date": "2025-08-02",
+    "Amount": 9524.87,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001663",
+   "fields": {
+    "Invoice No": "INV-2656",
+    "Supplier": "Parcelo",
+    "Company": "ONL",
+    "Category": "Shipping",
+    "Invoice Date": "2025-08-24",
+    "Amount": 8617.34,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001664",
+   "fields": {
+    "Invoice No": "INV-2657",
+    "Supplier": "Parcelo",
+    "Company": "ONL",
+    "Category": "Shipping",
+    "Invoice Date": "2025-08-01",
+    "Amount": 15200.71,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001665",
+   "fields": {
+    "Invoice No": "INV-2658",
+    "Supplier": "Northway Freight",
+    "Company": "ONL",
+    "Category": "Shipping",
+    "Invoice Date": "2025-08-02",
+    "Amount": 10737.65,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001666",
+   "fields": {
+    "Invoice No": "INV-2659",
+    "Supplier": "Parcelo",
+    "Company": "ONL",
+    "Category": "Shipping",
+    "Invoice Date": "2025-08-29",
+    "Amount": 9261.47,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001667",
+   "fields": {
+    "Invoice No": "INV-2660",
+    "Supplier": "Paylane Services",
+    "Company": "ONL",
+    "Category": "Payment fees",
+    "Invoice Date": "2025-08-22",
+    "Amount": 5823.56,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001668",
+   "fields": {
+    "Invoice No": "INV-2661",
+    "Supplier": "Paylane Services",
+    "Company": "ONL",
+    "Category": "Payment fees",
+    "Invoice Date": "2025-08-29",
+    "Amount": 3476.75,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001669",
+   "fields": {
+    "Invoice No": "INV-2662",
+    "Supplier": "Cardwell Pay",
+    "Company": "ONL",
+    "Category": "Payment fees",
+    "Invoice Date": "2025-08-11",
+    "Amount": 3851.11,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001670",
+   "fields": {
+    "Invoice No": "INV-2663",
+    "Supplier": "Clearbrook Water",
+    "Company": "ONL",
+    "Category": "Utilities",
+    "Invoice Date": "2025-08-01",
+    "Amount": 2238.45,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001671",
+   "fields": {
+    "Invoice No": "INV-2664",
+    "Supplier": "Adloom",
+    "Company": "ONL",
+    "Category": "Online ads",
+    "Invoice Date": "2025-08-04",
+    "Amount": 20845.09,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001672",
+   "fields": {
+    "Invoice No": "INV-2665",
+    "Supplier": "Searchlight Media",
+    "Company": "ONL",
+    "Category": "Online ads",
+    "Invoice Date": "2025-08-08",
+    "Amount": 8428.24,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001673",
+   "fields": {
+    "Invoice No": "INV-2666",
+    "Supplier": "Searchlight Media",
+    "Company": "ONL",
+    "Category": "Online ads",
+    "Invoice Date": "2025-08-29",
+    "Amount": 5075.56,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001674",
+   "fields": {
+    "Invoice No": "INV-2667",
+    "Supplier": "Adloom",
+    "Company": "ONL",
+    "Category": "Online ads",
+    "Invoice Date": "2025-08-01",
+    "Amount": 23024.81,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001675",
+   "fields": {
+    "Invoice No": "INV-2668",
+    "Supplier": "Adloom",
+    "Company": "ONL",
+    "Category": "Online ads",
+    "Invoice Date": "2025-08-21",
+    "Amount": 9930.9,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001676",
+   "fields": {
+    "Invoice No": "INV-2669",
+    "Supplier": "Summit Days",
+    "Company": "ONL",
+    "Category": "Events",
+    "Invoice Date": "2025-08-22",
+    "Amount": 5397.21,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001677",
+   "fields": {
+    "Invoice No": "INV-2670",
+    "Supplier": "Summit Days",
+    "Company": "ONL",
+    "Category": "Events",
+    "Invoice Date": "2025-08-10",
+    "Amount": 5409.64,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001678",
+   "fields": {
+    "Invoice No": "INV-2671",
+    "Supplier": "Ledgerly",
+    "Company": "ONL",
+    "Category": "Software",
+    "Invoice Date": "2025-08-23",
+    "Amount": 3023.13,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001679",
+   "fields": {
+    "Invoice No": "INV-2672",
+    "Supplier": "Shopframe",
+    "Company": "ONL",
+    "Category": "Software",
+    "Invoice Date": "2025-08-10",
+    "Amount": 1901.53,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001680",
+   "fields": {
+    "Invoice No": "INV-2673",
+    "Supplier": "Ledgerly",
+    "Company": "ONL",
+    "Category": "Software",
+    "Invoice Date": "2025-08-01",
+    "Amount": 2253.21,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001681",
+   "fields": {
+    "Invoice No": "INV-2674",
+    "Supplier": "Shopframe",
+    "Company": "ONL",
+    "Category": "Software",
+    "Invoice Date": "2025-08-13",
+    "Amount": 2787.52,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001682",
+   "fields": {
+    "Invoice No": "INV-2675",
+    "Supplier": "Marlowe Audit",
+    "Company": "ONL",
+    "Category": "Professional services",
+    "Invoice Date": "2025-08-18",
+    "Amount": 3197.15,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001683",
+   "fields": {
+    "Invoice No": "INV-2676",
+    "Supplier": "Finch Legal",
+    "Company": "ONL",
+    "Category": "Professional services",
+    "Invoice Date": "2025-08-13",
+    "Amount": 5214.69,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001684",
+   "fields": {
+    "Invoice No": "INV-2677",
+    "Supplier": "Harbourline Cover",
+    "Company": "ONL",
+    "Category": "Insurance",
+    "Invoice Date": "2025-08-27",
+    "Amount": 3999.35,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001685",
+   "fields": {
+    "Invoice No": "INV-2678",
+    "Supplier": "Staywell Rooms",
+    "Company": "ONL",
+    "Category": "Travel",
+    "Invoice Date": "2025-08-05",
+    "Amount": 1458.69,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001686",
+   "fields": {
+    "Invoice No": "INV-2679",
+    "Supplier": "Staywell Rooms",
+    "Company": "ONL",
+    "Category": "Travel",
+    "Invoice Date": "2025-08-05",
+    "Amount": 2231.17,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001687",
+   "fields": {
+    "Invoice No": "INV-2680",
+    "Supplier": "Staywell Rooms",
+    "Company": "ONL",
+    "Category": "Travel",
+    "Invoice Date": "2025-08-12",
+    "Amount": 1497.17,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001688",
+   "fields": {
+    "Invoice No": "INV-2681",
+    "Supplier": "BoxLane",
+    "Company": "RTL",
+    "Category": "Shipping",
+    "Invoice Date": "2025-08-02",
+    "Amount": 2939.36,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001689",
+   "fields": {
+    "Invoice No": "INV-2682",
+    "Supplier": "BoxLane",
+    "Company": "RTL",
+    "Category": "Shipping",
+    "Invoice Date": "2025-08-20",
+    "Amount": 3761.85,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001690",
+   "fields": {
+    "Invoice No": "INV-2683",
+    "Supplier": "Northway Freight",
+    "Company": "RTL",
+    "Category": "Shipping",
+    "Invoice Date": "2025-08-31",
+    "Amount": 4519.46,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001691",
+   "fields": {
+    "Invoice No": "INV-2684",
+    "Supplier": "BoxLane",
+    "Company": "RTL",
+    "Category": "Shipping",
+    "Invoice Date": "2025-08-06",
+    "Amount": 7873.66,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001692",
+   "fields": {
+    "Invoice No": "INV-2685",
+    "Supplier": "Northway Freight",
+    "Company": "RTL",
+    "Category": "Shipping",
+    "Invoice Date": "2025-08-14",
+    "Amount": 4635.01,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001693",
+   "fields": {
+    "Invoice No": "INV-2686",
+    "Supplier": "BoxLane",
+    "Company": "RTL",
+    "Category": "Shipping",
+    "Invoice Date": "2025-08-24",
+    "Amount": 14422.49,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001694",
+   "fields": {
+    "Invoice No": "INV-2687",
+    "Supplier": "Paylane Services",
+    "Company": "RTL",
+    "Category": "Payment fees",
+    "Invoice Date": "2025-08-05",
+    "Amount": 4240.04,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001695",
+   "fields": {
+    "Invoice No": "INV-2688",
+    "Supplier": "Cardwell Pay",
+    "Company": "RTL",
+    "Category": "Payment fees",
+    "Invoice Date": "2025-08-15",
+    "Amount": 5789.05,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001696",
+   "fields": {
+    "Invoice No": "INV-2689",
+    "Supplier": "Paylane Services",
+    "Company": "RTL",
+    "Category": "Payment fees",
+    "Invoice Date": "2025-08-29",
+    "Amount": 3851.52,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001697",
+   "fields": {
+    "Invoice No": "INV-2690",
+    "Supplier": "Voltara Energy",
+    "Company": "RTL",
+    "Category": "Utilities",
+    "Invoice Date": "2025-08-04",
+    "Amount": 3002.53,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001698",
+   "fields": {
+    "Invoice No": "INV-2691",
+    "Supplier": "Voltara Energy",
+    "Company": "RTL",
+    "Category": "Utilities",
+    "Invoice Date": "2025-08-14",
+    "Amount": 3052.88,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001699",
+   "fields": {
+    "Invoice No": "INV-2692",
+    "Supplier": "Clearbrook Water",
+    "Company": "RTL",
+    "Category": "Utilities",
+    "Invoice Date": "2025-08-03",
+    "Amount": 2884.5,
+    "Currency": "EUR"
+   }
+  },
+  {
+   "id": "recsup001700",
+   "fields": {
+    "Invoice No": "INV-2693",
+    "Supplier": "Clearbrook Water",
+    "Company": "RTL",
+    "Category": "Utilities",
+    "Invoice Date": "2025-08-20",
+    "Amount": 2659.61,
+    "Currency": "EUR"
+   }
+  }
+ ],
+ "offset": "page18"
+}

@@ -1,0 +1,105 @@
+/// Layout of the income statement: sections, lines, their order and how each one is calculated.
+table 'Income Statement'
+	lineageTag: 8fe143f0-d2d2-59f6-bedf-6f86f011e3f6
+
+	/// Main row of the statement.
+	column Section
+		dataType: string
+		lineageTag: 1c36c8e7-e10b-524e-8c42-379b4b11e800
+		summarizeBy: none
+		sourceColumn: Section
+		sortByColumn: 'Section Order'
+
+		annotation SummarizationSetBy = User
+
+	/// Sorts the sections.
+	column 'Section Order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		displayFolder: Technical
+		lineageTag: aa109b85-d621-55c2-a6d7-e71c005a45e8
+		summarizeBy: none
+		sourceColumn: Section Order
+
+		annotation SummarizationSetBy = User
+
+	/// Detail row of the statement. Key.
+	column Line
+		dataType: string
+		isKey
+		lineageTag: 4e15d217-b16c-568a-8b8e-25f268d420db
+		summarizeBy: none
+		sourceColumn: Line
+		sortByColumn: 'Line Order'
+
+		annotation SummarizationSetBy = User
+
+	/// Sorts the lines. A subtotal adds all lines above it.
+	column 'Line Order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		displayFolder: Technical
+		lineageTag: 58e6e246-7427-5d5a-85ac-fe0db3ebb6ca
+		summarizeBy: none
+		sourceColumn: Line Order
+
+		annotation SummarizationSetBy = User
+
+	/// Detail, Subtotal or Ratio. Tells the measures how to calculate the row.
+	column Kind
+		dataType: string
+		isHidden
+		displayFolder: Technical
+		lineageTag: 98403284-21c5-53bd-b5ba-9bf88bba4685
+		summarizeBy: none
+		sourceColumn: Kind
+
+		annotation SummarizationSetBy = User
+
+	/// Section, then line. Used in the rows of the income statement.
+	hierarchy 'Statement Rows'
+		lineageTag: 572d6e0e-c11e-53c9-a777-63c8211a54dc
+
+		level Section
+			lineageTag: 50538e3f-759a-54e8-bd43-e4de4b060c3f
+			column: Section
+
+		level Line
+			lineageTag: 23181d1a-54c9-54de-a83a-e8a515a3f4da
+			column: Line
+
+	partition 'Income Statement' = m
+		mode: import
+		queryGroup: '5 Dimension tables'
+		source =
+				#table(type table [Section = text, Section Order = Int64.Type, Line = text, Line Order = Int64.Type, Kind = text], {
+				        {"Net sales", 1, "Gross sales", 10, "Detail"},
+				        {"Net sales", 1, "Discounts", 20, "Detail"},
+				        {"Net sales", 1, "Returns", 30, "Detail"},
+				        {"Cost of sales", 2, "Product cost", 40, "Detail"},
+				        {"Cost of sales", 2, "Shipping and packaging", 50, "Detail"},
+				        {"Cost of sales", 2, "Payment fees", 60, "Detail"},
+				        {"Gross margin", 3, "Gross margin", 70, "Subtotal"},
+				        {"Store costs", 4, "Rent", 80, "Detail"},
+				        {"Store costs", 4, "Utilities", 90, "Detail"},
+				        {"Marketing", 5, "Online ads", 100, "Detail"},
+				        {"Marketing", 5, "Events", 110, "Detail"},
+				        {"People", 6, "Salaries", 120, "Detail"},
+				        {"People", 6, "Social charges", 130, "Detail"},
+				        {"Administration", 7, "Software", 140, "Detail"},
+				        {"Administration", 7, "Professional services", 150, "Detail"},
+				        {"Administration", 7, "Insurance", 160, "Detail"},
+				        {"Administration", 7, "Travel", 170, "Detail"},
+				        {"Administration", 7, "Unassigned costs", 180, "Detail"},
+				        {"EBITDA", 8, "EBITDA", 190, "Subtotal"},
+				        {"Depreciation", 9, "Depreciation", 200, "Detail"},
+				        {"Operating profit", 10, "Operating profit", 210, "Subtotal"},
+				        {"Interest and tax", 11, "Interest", 220, "Detail"},
+				        {"Interest and tax", 11, "Income tax", 230, "Detail"},
+				        {"Net profit", 12, "Net profit", 240, "Subtotal"},
+				        {"EBITDA margin", 13, "EBITDA margin", 250, "Ratio"}})
+
+	annotation PBI_ResultType = Table
+

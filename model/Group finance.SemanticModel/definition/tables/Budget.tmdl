@@ -1,0 +1,70 @@
+/// Budget 2026 from Google Sheets, in EUR. One row per company, month and line.
+table Budget
+	lineageTag: f140e393-b8f7-54fa-8772-380b036aae98
+
+	/// Key to Company.
+	column 'Company Code'
+		dataType: string
+		isHidden
+		displayFolder: Keys
+		lineageTag: ad3e91f1-bf31-55a8-9741-b2e0b2d0842d
+		summarizeBy: none
+		sourceColumn: Company Code
+
+		annotation SummarizationSetBy = User
+
+	/// Key to Income Statement.
+	column 'Statement Line'
+		dataType: string
+		isHidden
+		displayFolder: Keys
+		lineageTag: 8cd399cd-78aa-56e5-b5b5-887c856893c3
+		summarizeBy: none
+		sourceColumn: Statement Line
+
+		annotation SummarizationSetBy = User
+
+	/// Key to Calendar.
+	column Month
+		dataType: dateTime
+		isHidden
+		formatString: mmm yyyy
+		displayFolder: Keys
+		lineageTag: 8965fc4a-604a-55d4-bfe5-b0dc0153f46f
+		summarizeBy: none
+		sourceColumn: Month
+
+		annotation SummarizationSetBy = User
+
+	/// Planned amount in EUR. Costs are negative.
+	column Amount
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		displayFolder: Amounts
+		lineageTag: 4a1deca6-f152-5738-bd03-e3b4c7cfc381
+		summarizeBy: none
+		sourceColumn: Amount
+
+		annotation SummarizationSetBy = User
+
+	partition Budget = m
+		mode: import
+		queryGroup: '4 Fact tables'
+		source =
+				let
+				    // 1. Source
+				    Headers = #"Budget sheet",
+				
+				    // 2. One row per month
+				    Unpivoted = Table.UnpivotOtherColumns(Headers, {"Company", "Line"}, "Month Name", "Amount"),
+				    WithMonth = Table.AddColumn(Unpivoted, "Month", each Date.FromText("1 " & [Month Name] & " 2026", [Format = "d MMM yyyy", Culture = "en-US"])),
+				    Renamed = Table.RenameColumns(WithMonth, {{"Company", "Company Code"}, {"Line", "Statement Line"}}),
+				    Result = Table.TransformColumnTypes(
+				        Table.SelectColumns(Renamed, {"Company Code", "Statement Line", "Month", "Amount"}), {
+				        {"Company Code", type text}, {"Statement Line", type text}, {"Month", type date}, {"Amount", type number}}, "en-US")
+				in
+				    Result
+
+	annotation PBI_ResultType = Table
+

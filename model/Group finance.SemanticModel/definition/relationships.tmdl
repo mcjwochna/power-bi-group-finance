@@ -1,0 +1,72 @@
+relationship 45f1f2fe-92dc-57f6-aafb-8a0491feda85
+	fromColumn: Sales.'Order Date'
+	toColumn: Calendar.Date
+
+relationship c186fbff-7b96-5b2c-9ff0-224561de1cc9
+	fromColumn: Sales.'Company Code'
+	toColumn: Company.'Company Code'
+
+relationship 44964fd4-4bd3-5a38-9402-6418c0ad6449
+	fromColumn: Sales.'Channel Code'
+	toColumn: Channel.'Channel Code'
+
+relationship 414b16c6-7b9c-54db-b74e-23f6369068ca
+	fromColumn: Sales.'Product Code'
+	toColumn: Product.'Product Code'
+
+relationship 69891a4b-05c8-5347-95a9-bb892f077999
+	fromColumn: 'Supplier Invoices'.'Invoice Date'
+	toColumn: Calendar.Date
+
+relationship bb1b7e6e-51ed-5038-8770-518226b7ef4b
+	fromColumn: 'Supplier Invoices'.'Company Code'
+	toColumn: Company.'Company Code'
+
+relationship fef56e99-5ddc-57c7-aec7-529e4fa4bc7a
+	fromColumn: 'Supplier Invoices'.'Statement Line'
+	toColumn: 'Income Statement'.Line
+
+relationship daf663b9-068e-592c-9659-fc570f2c0f4a
+	fromColumn: 'Month-End Close'.Month
+	toColumn: Calendar.Date
+
+relationship c4e1723b-60bb-59e2-b027-01fd941120d1
+	fromColumn: 'Month-End Close'.'Company Code'
+	toColumn: Company.'Company Code'
+
+relationship 627310b4-657d-5074-b792-12dbb1ed8a71
+	fromColumn: 'Month-End Close'.'Statement Line'
+	toColumn: 'Income Statement'.Line
+
+relationship 7f66c0e3-8f02-53bd-8c89-31bcde0faf47
+	fromColumn: Budget.Month
+	toColumn: Calendar.Date
+
+relationship 7e9b056a-97c7-58d3-964e-4122775e9bdc
+	fromColumn: Budget.'Company Code'
+	toColumn: Company.'Company Code'
+
+relationship 345de656-5d18-5f4d-9db3-2b5ee4574620
+	fromColumn: Budget.'Statement Line'
+	toColumn: 'Income Statement'.Line
+
+relationship d2ec4725-8799-55e1-831e-d696e2288c47
+	fromColumn: 'Statement Totals'.Month
+	toColumn: Calendar.Date
+
+relationship d020eec0-3500-54e7-8ce7-aaf573564d1b
+	fromColumn: 'Statement Totals'.'Company Code'
+	toColumn: Company.'Company Code'
+
+relationship 3f523a9c-a790-56e5-a1cc-a9029ed69a2d
+	fromColumn: 'Statement Totals'.'Statement Line'
+	toColumn: 'Income Statement'.Line
+
+relationship 59a4d3a5-2342-5205-90a4-c4a404f26f05
+	fromColumn: 'Statement Totals'.'Reporting Currency'
+	toColumn: 'Reporting Currency'.Currency
+
+relationship e9232844-de89-5c05-9dac-e73ba7c5d8db
+	fromColumn: 'Data Checks'.'Company Code'
+	toColumn: Company.'Company Code'
+

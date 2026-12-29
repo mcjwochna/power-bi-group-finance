@@ -1,0 +1,1184 @@
+/// All measures. Folders 1 to 4 are for report authors, 5 formats the report, 9 keeps the first version for the performance test.
+table _Measures
+	lineageTag: 9911c15a-6e15-5f41-ab72-3ab266b8ef94
+
+	/// Actual amount of the statement row in the reporting currency. Building block of [Prior Year], [Change] and 6 other measures.
+	measure Actual =
+			
+			CALCULATE( [_Statement Amount], 'Statement Totals'[Scenario] = "Actual" )
+		displayFolder: 1 Income statement\1 Actual
+		lineageTag: a309e298-1aa8-556f-be75-f3f781c9efba
+
+		formatStringDefinition = IF( SELECTEDVALUE( 'Income Statement'[Kind] ) = "Ratio", "0.0%", "#,0;-#,0;0" )
+
+	/// Actual amount of the same closed months one year earlier. Building block of [Change], [Change %] and 2 other measures.
+	measure 'Prior Year' =
+			
+			VAR _priorMonths =
+			    SELECTCOLUMNS(
+			        CALCULATETABLE( VALUES( 'Calendar'[Month Index] ), 'Calendar'[Is Closed] ),
+			        "@index", 'Calendar'[Month Index] - 12
+			    )
+			
+			RETURN
+			    CALCULATE(
+			        [Actual],
+			        REMOVEFILTERS( 'Calendar' ),
+			        TREATAS( _priorMonths, 'Calendar'[Month Index] )
+			    )
+		displayFolder: 1 Income statement\2 Prior year
+		lineageTag: 62d30e73-6e67-51e1-aa4b-5c569011e987
+
+		formatStringDefinition = IF( SELECTEDVALUE( 'Income Statement'[Kind] ) = "Ratio", "0.0%", "#,0;-#,0;0" )
+
+	/// Actual minus prior year, in percentage points for the ratio row; blank without a prior year. A positive number is a better result. Building block of [Change %], [Statement Cell] and 1 other measure.
+	measure Change =
+			
+			VAR _scale = IF( SELECTEDVALUE( 'Income Statement'[Kind] ) = "Ratio", 100, 1 )
+			
+			RETURN
+			    IF( NOT ISBLANK( [Prior Year] ), ( [Actual] - [Prior Year] ) * _scale )
+		displayFolder: 1 Income statement\2 Prior year
+		lineageTag: 1651cc22-04fe-5ba6-9d59-862a102b614d
+
+		formatStringDefinition = IF( SELECTEDVALUE( 'Income Statement'[Kind] ) = "Ratio", "+0.0"" pp"";-0.0"" pp"";0.0"" pp""", "+#,0;-#,0;0" )
+
+	/// Change as a share of the prior year; blank in the ratio row. Building block of [Statement Cell], [Net Sales Change %] and 3 other measures.
+	measure 'Change %' =
+			
+			IF( SELECTEDVALUE( 'Income Statement'[Kind] ) <> "Ratio", DIVIDE( [Change], ABS( [Prior Year] ) ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 1 Income statement\2 Prior year
+		lineageTag: 149a11d9-8415-5b1c-8576-f3b0cd59c7eb
+
+	/// Budget of the statement row for all selected months. Building block of [Budget to Date] and [EBITDA Budget].
+	measure 'Budget Amount' =
+			
+			CALCULATE( [_Statement Amount], 'Statement Totals'[Scenario] = "Budget" )
+		displayFolder: 1 Income statement\3 Budget
+		lineageTag: ea1d273c-2231-56f9-9430-9dd9abcaa6ee
+
+		formatStringDefinition = IF( SELECTEDVALUE( 'Income Statement'[Kind] ) = "Ratio", "0.0%", "#,0;-#,0;0" )
+
+	/// Budget of the closed months, so it compares with the actual amount. Building block of [Variance] and [Variance %].
+	measure 'Budget to Date' =
+			
+			CALCULATE( [Budget Amount], KEEPFILTERS( 'Calendar'[Is Closed] ) )
+		displayFolder: 1 Income statement\3 Budget
+		lineageTag: dbd1decd-95c8-5965-920b-4c71f0cb1c90
+
+		formatStringDefinition = IF( SELECTEDVALUE( 'Income Statement'[Kind] ) = "Ratio", "0.0%", "#,0;-#,0;0" )
+
+	/// Actual minus budget of the closed months, in percentage points for the ratio row; blank without a budget. A positive number is a better result. Building block of [Variance %] and [_Variance Color].
+	measure Variance =
+			
+			VAR _scale = IF( SELECTEDVALUE( 'Income Statement'[Kind] ) = "Ratio", 100, 1 )
+			
+			RETURN
+			    IF( NOT ISBLANK( [Budget to Date] ), ( [Actual] - [Budget to Date] ) * _scale )
+		displayFolder: 1 Income statement\3 Budget
+		lineageTag: f283d76d-7c03-5440-900b-b86d8760a049
+
+		formatStringDefinition = IF( SELECTEDVALUE( 'Income Statement'[Kind] ) = "Ratio", "+0.0"" pp"";-0.0"" pp"";0.0"" pp""", "+#,0;-#,0;0" )
+
+	/// Variance as a share of the budget; blank in the ratio row. Building block of [Net Sales Variance %], [Gross Margin Variance %] and 2 other measures.
+	measure 'Variance %' =
+			
+			IF( SELECTEDVALUE( 'Income Statement'[Kind] ) <> "Ratio", DIVIDE( [Variance], ABS( [Budget to Date] ) ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 1 Income statement\3 Budget
+		lineageTag: 3e5fed8b-2e71-5c94-a708-dc78a29991fc
+
+	/// Value of the month, AC, PY, ΔPY or ΔPY % column on the page Income statement. Standalone measure.
+	measure 'Statement Cell' =
+			
+			VAR _month = SELECTEDVALUE( 'Statement Columns'[Month Number] )
+			
+			RETURN
+			    SWITCH(
+			        SELECTEDVALUE( 'Statement Columns'[Kind], "AC" ),
+			        "Month", CALCULATE( [Actual], KEEPFILTERS( 'Calendar'[Month Number] = _month ) ),
+			        "AC", [Actual],
+			        "PY", [Prior Year],
+			        "Change", [Change],
+			        "Change %", [Change %]
+			    )
+		displayFolder: 1 Income statement\4 Page columns
+		lineageTag: 3c552c37-9013-55ba-a7fb-d63ab113bf5b
+
+		formatStringDefinition =
+				VAR _isRatio = SELECTEDVALUE( 'Income Statement'[Kind] ) = "Ratio"
+				
+				RETURN
+				    SWITCH(
+				        SELECTEDVALUE( 'Statement Columns'[Kind], "AC" ),
+				        "Change %", "+0.0%;-0.0%;0.0%",
+				        "Change", IF( _isRatio, "+0.0"" pp"";-0.0"" pp"";0.0"" pp""", "+#,0;-#,0;0" ),
+				        IF( _isRatio, "0.0%", "#,0;-#,0;0" )
+				    )
+
+	/// Amount of a detail row, a subtotal or a ratio, for both scenarios. Building block of [Actual] and [Budget Amount].
+	measure '_Statement Amount' =
+			
+			VAR _lastLine = MAX( 'Income Statement'[Line Order] )
+			
+			RETURN
+			    SWITCH(
+			        SELECTEDVALUE( 'Income Statement'[Kind], "Detail" ),
+			        "Detail", [_Prepared Amount],
+			        "Subtotal", CALCULATE( [_Prepared Amount], REMOVEFILTERS( 'Income Statement' ), 'Income Statement'[Line Order] <= _lastLine ),
+			        "Ratio",
+			            DIVIDE(
+			                CALCULATE( [_Prepared Amount], REMOVEFILTERS( 'Income Statement' ), 'Income Statement'[Section Order] <= 8 ),
+			                CALCULATE( [_Prepared Amount], REMOVEFILTERS( 'Income Statement' ), 'Income Statement'[Section Order] = 1 )
+			            )
+			    )
+			
+			// Section 8 is EBITDA and section 1 is net sales, so the ratio is the EBITDA margin.
+		formatString: #,0;-#,0;0
+		isHidden
+		displayFolder: 1 Income statement\9 Building blocks
+		lineageTag: c073b802-34f2-5eb1-8e9f-2a70f5b7b2a2
+
+	/// Sum of the prepared totals in the reporting currency; EUR when no currency is selected. Building block of [_Statement Amount].
+	measure '_Prepared Amount' =
+			
+			VAR _currency = SELECTEDVALUE( 'Reporting Currency'[Currency], "EUR" )
+			
+			RETURN
+			    CALCULATE( SUM( 'Statement Totals'[Amount] ), 'Reporting Currency'[Currency] = _currency )
+		formatString: #,0;-#,0;0
+		isHidden
+		displayFolder: 1 Income statement\9 Building blocks
+		lineageTag: aebcce18-9842-5c21-b827-e55d7ed2bdc6
+
+	/// Net sales of the selected months. Standalone measure.
+	measure 'Net Sales' =
+			
+			CALCULATE( [Actual], REMOVEFILTERS( 'Income Statement' ), 'Income Statement'[Section] = "Net sales" )
+		formatString: #,0;-#,0;0
+		displayFolder: 2 Key figures\1 Amounts
+		lineageTag: 544f6dfa-6d49-5c30-ac2a-985d61976f89
+
+	/// Net sales against the same months of the prior year. Standalone measure.
+	measure 'Net Sales Change %' =
+			
+			CALCULATE( [Change %], REMOVEFILTERS( 'Income Statement' ), 'Income Statement'[Section] = "Net sales" )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 2 Key figures\2 Prior year
+		lineageTag: e5ca0075-e9bf-5c8a-b8d5-4387950e0904
+
+	/// Net sales against the budget of the closed months. Standalone measure.
+	measure 'Net Sales Variance %' =
+			
+			CALCULATE( [Variance %], REMOVEFILTERS( 'Income Statement' ), 'Income Statement'[Section] = "Net sales" )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 2 Key figures\3 Budget
+		lineageTag: 5b5af496-9b3f-59da-89c6-521ba37fcaa7
+
+	/// Gross margin of the selected months. Standalone measure.
+	measure 'Gross Margin' =
+			
+			CALCULATE( [Actual], REMOVEFILTERS( 'Income Statement' ), 'Income Statement'[Section] = "Gross margin" )
+		formatString: #,0;-#,0;0
+		displayFolder: 2 Key figures\1 Amounts
+		lineageTag: 302c1f15-53c7-5c97-a8e0-1ae46e88cd82
+
+	/// Gross margin against the same months of the prior year. Standalone measure.
+	measure 'Gross Margin Change %' =
+			
+			CALCULATE( [Change %], REMOVEFILTERS( 'Income Statement' ), 'Income Statement'[Section] = "Gross margin" )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 2 Key figures\2 Prior year
+		lineageTag: 05812864-d0c0-5e94-ba87-b6970dd6677c
+
+	/// Gross margin against the budget of the closed months. Standalone measure.
+	measure 'Gross Margin Variance %' =
+			
+			CALCULATE( [Variance %], REMOVEFILTERS( 'Income Statement' ), 'Income Statement'[Section] = "Gross margin" )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 2 Key figures\3 Budget
+		lineageTag: 97b9bc41-356d-556c-a018-33544db8a4e4
+
+	/// EBITDA of the selected months. Standalone measure.
+	measure EBITDA =
+			
+			CALCULATE( [Actual], REMOVEFILTERS( 'Income Statement' ), 'Income Statement'[Section] = "EBITDA" )
+		formatString: #,0;-#,0;0
+		displayFolder: 2 Key figures\1 Amounts
+		lineageTag: 5179f1db-b078-5efb-9577-0262133083cd
+
+	/// EBITDA against the same months of the prior year. Standalone measure.
+	measure 'EBITDA Change %' =
+			
+			CALCULATE( [Change %], REMOVEFILTERS( 'Income Statement' ), 'Income Statement'[Section] = "EBITDA" )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 2 Key figures\2 Prior year
+		lineageTag: 4a4b4220-d58a-5493-a431-d1949f1acbea
+
+	/// EBITDA against the budget of the closed months. Standalone measure.
+	measure 'EBITDA Variance %' =
+			
+			CALCULATE( [Variance %], REMOVEFILTERS( 'Income Statement' ), 'Income Statement'[Section] = "EBITDA" )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 2 Key figures\3 Budget
+		lineageTag: e7732d0c-6a1a-5099-9d17-5efe623a8fe5
+
+	/// Net profit of the selected months. Standalone measure.
+	measure 'Net Profit' =
+			
+			CALCULATE( [Actual], REMOVEFILTERS( 'Income Statement' ), 'Income Statement'[Section] = "Net profit" )
+		formatString: #,0;-#,0;0
+		displayFolder: 2 Key figures\1 Amounts
+		lineageTag: 02883efb-00cd-5524-ab77-c71f0e539b48
+
+	/// Net profit against the same months of the prior year. Standalone measure.
+	measure 'Net Profit Change %' =
+			
+			CALCULATE( [Change %], REMOVEFILTERS( 'Income Statement' ), 'Income Statement'[Section] = "Net profit" )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 2 Key figures\2 Prior year
+		lineageTag: ab57346f-9ca4-5309-a24c-c6246d78b587
+
+	/// Net profit against the budget of the closed months. Standalone measure.
+	measure 'Net Profit Variance %' =
+			
+			CALCULATE( [Variance %], REMOVEFILTERS( 'Income Statement' ), 'Income Statement'[Section] = "Net profit" )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 2 Key figures\3 Budget
+		lineageTag: 027dbda0-2c9b-57e6-8666-114b930cd096
+
+	/// EBITDA of the same months one year earlier. Building block of [Change Note].
+	measure 'EBITDA Prior Year' =
+			
+			CALCULATE( [Prior Year], REMOVEFILTERS( 'Income Statement' ), 'Income Statement'[Section] = "EBITDA" )
+		formatString: #,0;-#,0;0
+		displayFolder: 2 Key figures\2 Prior year
+		lineageTag: 278b457e-41c8-57dc-b2b4-9df75997a767
+
+	/// EBITDA budget for all selected months. Building block of [Variance Note].
+	measure 'EBITDA Budget' =
+			
+			CALCULATE( [Budget Amount], REMOVEFILTERS( 'Income Statement' ), 'Income Statement'[Section] = "EBITDA" )
+		formatString: #,0;-#,0;0
+		displayFolder: 2 Key figures\3 Budget
+		lineageTag: 1f56330b-2b0e-578d-89ca-ad7cd8db2edb
+
+	/// Net sales by product, category or channel in the reporting currency. Building block of [Product Net Sales Prior Year] and [Product Net Sales Change].
+	measure 'Product Net Sales' =
+			
+			VAR _currency = SELECTEDVALUE( 'Reporting Currency'[Currency], "EUR" )
+			
+			RETURN
+			    SUMX(
+			        SUMMARIZE( Sales, 'Calendar'[Month], Sales[Currency Code] ),
+			        VAR _rate =
+			            LOOKUPVALUE(
+			                'Exchange Rates'[Rate],
+			                'Exchange Rates'[Month], 'Calendar'[Month],
+			                'Exchange Rates'[Currency Code], Sales[Currency Code],
+			                'Exchange Rates'[Reporting Currency], _currency
+			            )
+			
+			        RETURN
+			            _rate * CALCULATE( SUM( Sales[Gross Amount] ) - SUM( Sales[Discount Amount] ) - SUM( Sales[Return Amount] ) )
+			    )
+			
+			// The rate is looked up once per month and currency, not once per order line.
+		formatString: #,0;-#,0;0
+		displayFolder: 3 Sales
+		lineageTag: 8337d4a4-08de-56c1-8177-d8f87988981d
+
+	/// Net sales by product of the same closed months one year earlier. Building block of [Product Net Sales Change].
+	measure 'Product Net Sales Prior Year' =
+			
+			VAR _priorMonths =
+			    SELECTCOLUMNS(
+			        CALCULATETABLE( VALUES( 'Calendar'[Month Index] ), 'Calendar'[Is Closed] ),
+			        "@index", 'Calendar'[Month Index] - 12
+			    )
+			
+			RETURN
+			    CALCULATE(
+			        [Product Net Sales],
+			        REMOVEFILTERS( 'Calendar' ),
+			        TREATAS( _priorMonths, 'Calendar'[Month Index] )
+			    )
+		formatString: #,0;-#,0;0
+		displayFolder: 3 Sales
+		lineageTag: 4688ad53-ac09-53d9-873d-99d7dddd22dc
+
+	/// Net sales by product minus the prior year; blank without a prior year. Building block of [_Product Change Color].
+	measure 'Product Net Sales Change' =
+			
+			VAR _prior = [Product Net Sales Prior Year]
+			
+			RETURN
+			    IF( NOT ISBLANK( _prior ), [Product Net Sales] - _prior )
+		formatString: +#,0;-#,0;0
+		displayFolder: 3 Sales
+		lineageTag: 8e61c44e-db9d-5644-b935-e8b86ada145c
+
+	/// Number of records that somebody should correct; zero when all are correct. Building block of [Records Left Out] and [Data Checks Button].
+	measure 'Records to Correct' =
+			
+			COUNTROWS( 'Data Checks' ) + 0
+		formatString: #,0
+		displayFolder: 4 Data checks
+		lineageTag: 852c7c37-ba23-524e-9726-740accec43ff
+
+	/// Number of records that are not in the statement until they are corrected. Standalone measure.
+	measure 'Records Left Out' =
+			
+			CALCULATE( [Records to Correct], KEEPFILTERS( 'Data Checks'[In the Statement] <> "In Unassigned costs" ) )
+		formatString: #,0
+		displayFolder: 4 Data checks
+		lineageTag: 84e41c19-c9b3-5bcc-ad2f-63c590b7598f
+
+	/// Number of supplier invoices that went through the checks. Standalone measure.
+	measure 'Checked Invoices' =
+			
+			COUNTROWS( 'Supplier Invoices' ) + COUNTROWS( 'Rejected Invoices' )
+		formatString: #,0
+		displayFolder: 4 Data checks
+		lineageTag: 23218b7e-90b7-5417-b8fb-14003e8d0e7e
+
+	/// Background of subtotal and ratio rows. Standalone measure.
+	measure '_Row Background' =
+			
+			SWITCH( SELECTEDVALUE( 'Income Statement'[Kind] ), "Subtotal", "#EEF4FB", "Ratio", "#F8FAFC" )
+		isHidden
+		displayFolder: 5 Report format\1 Colors
+		lineageTag: e3062f78-6a34-586f-9853-42a3048e8ab2
+
+	/// Font color of the change against the prior year. Building block of [_Statement Cell Color], [_Net Sales Change Color] and 3 other measures.
+	measure '_Change Color' =
+			
+			VAR _change = [Change]
+			
+			RETURN
+			    SWITCH( TRUE(), _change > 0, "#27834A", _change < 0, "#CF3F3A", "#51606F" )
+		isHidden
+		displayFolder: 5 Report format\1 Colors
+		lineageTag: a4697a73-0e07-51f3-9df6-12cc9c6b0fb1
+
+	/// Bar color of the change in net sales by product. Standalone measure.
+	measure '_Product Change Color' =
+			
+			IF( [Product Net Sales Change] < 0, "#CF3F3A", "#27834A" )
+		isHidden
+		displayFolder: 5 Report format\1 Colors
+		lineageTag: 850a4186-6ef9-5b8f-9085-953a075ca6f6
+
+	/// Font color of the variance against the budget. Building block of [_Net Sales Variance Color], [_Gross Margin Variance Color] and 2 other measures.
+	measure '_Variance Color' =
+			
+			VAR _variance = [Variance]
+			
+			RETURN
+			    SWITCH( TRUE(), _variance > 0, "#27834A", _variance < 0, "#CF3F3A", "#51606F" )
+		isHidden
+		displayFolder: 5 Report format\1 Colors
+		lineageTag: bfb65c2f-33a4-5692-9cd9-a89db0456fdb
+
+	/// Background of subtotal rows and of the columns after the months. Standalone measure.
+	measure '_Statement Cell Background' =
+			
+			VAR _kind = SELECTEDVALUE( 'Statement Columns'[Kind], "AC" )
+			
+			RETURN
+			    SWITCH( TRUE(), SELECTEDVALUE( 'Income Statement'[Kind] ) = "Subtotal", "#EEF4FB", _kind <> "Month", "#F8FAFC" )
+		isHidden
+		displayFolder: 5 Report format\1 Colors
+		lineageTag: 736beb8b-7017-5e4b-8cec-a1fe825ca9fb
+
+	/// Font color of the two change columns; other columns keep the color of the theme. Standalone measure.
+	measure '_Statement Cell Color' =
+			
+			IF( SELECTEDVALUE( 'Statement Columns'[Kind] ) IN { "Change", "Change %" }, [_Change Color] )
+		isHidden
+		displayFolder: 5 Report format\1 Colors
+		lineageTag: 3bb0a396-d7d2-5427-abab-675add766327
+
+	/// Font color of the net sales change on the card. Standalone measure.
+	measure '_Net Sales Change Color' =
+			
+			CALCULATE( [_Change Color], REMOVEFILTERS( 'Income Statement' ), 'Income Statement'[Section] = "Net sales" )
+		isHidden
+		displayFolder: 5 Report format\1 Colors
+		lineageTag: 3bbc0706-14f9-5059-b62a-d3497c991aad
+
+	/// Font color of the net sales variance on the card. Standalone measure.
+	measure '_Net Sales Variance Color' =
+			
+			CALCULATE( [_Variance Color], REMOVEFILTERS( 'Income Statement' ), 'Income Statement'[Section] = "Net sales" )
+		isHidden
+		displayFolder: 5 Report format\1 Colors
+		lineageTag: 5ec15a0f-0808-56ff-b7f6-4bbfa86bd602
+
+	/// Font color of the gross margin change on the card. Standalone measure.
+	measure '_Gross Margin Change Color' =
+			
+			CALCULATE( [_Change Color], REMOVEFILTERS( 'Income Statement' ), 'Income Statement'[Section] = "Gross margin" )
+		isHidden
+		displayFolder: 5 Report format\1 Colors
+		lineageTag: 7caedfc2-2d69-5e3b-b589-29c83adae84e
+
+	/// Font color of the gross margin variance on the card. Standalone measure.
+	measure '_Gross Margin Variance Color' =
+			
+			CALCULATE( [_Variance Color], REMOVEFILTERS( 'Income Statement' ), 'Income Statement'[Section] = "Gross margin" )
+		isHidden
+		displayFolder: 5 Report format\1 Colors
+		lineageTag: bdc43ed2-4952-5202-a0a8-9e5ac84fdfca
+
+	/// Font color of the EBITDA change on the card. Standalone measure.
+	measure '_EBITDA Change Color' =
+			
+			CALCULATE( [_Change Color], REMOVEFILTERS( 'Income Statement' ), 'Income Statement'[Section] = "EBITDA" )
+		isHidden
+		displayFolder: 5 Report format\1 Colors
+		lineageTag: 6f335558-c7bb-5d3f-8268-f70f840120dc
+
+	/// Font color of the EBITDA variance on the card. Standalone measure.
+	measure '_EBITDA Variance Color' =
+			
+			CALCULATE( [_Variance Color], REMOVEFILTERS( 'Income Statement' ), 'Income Statement'[Section] = "EBITDA" )
+		isHidden
+		displayFolder: 5 Report format\1 Colors
+		lineageTag: 44583b4f-ac27-5822-b973-d3bcfb3ed707
+
+	/// Font color of the net profit change on the card. Standalone measure.
+	measure '_Net Profit Change Color' =
+			
+			CALCULATE( [_Change Color], REMOVEFILTERS( 'Income Statement' ), 'Income Statement'[Section] = "Net profit" )
+		isHidden
+		displayFolder: 5 Report format\1 Colors
+		lineageTag: dc23fb77-f111-5909-bcaa-736c096d3543
+
+	/// Font color of the net profit variance on the card. Standalone measure.
+	measure '_Net Profit Variance Color' =
+			
+			CALCULATE( [_Variance Color], REMOVEFILTERS( 'Income Statement' ), 'Income Statement'[Section] = "Net profit" )
+		isHidden
+		displayFolder: 5 Report format\1 Colors
+		lineageTag: 75483038-2e60-560b-9b43-f3e538b20556
+
+	/// Currency, companies and period of the page. Standalone measure.
+	measure 'Page Subtitle' =
+			
+			VAR _months = CALCULATETABLE( VALUES( 'Calendar'[Month] ), 'Calendar'[Is Closed] )
+			VAR _first = MINX( _months, 'Calendar'[Month] )
+			VAR _last = MAXX( _months, 'Calendar'[Month] )
+			VAR _company = IF( ISFILTERED( Company[Company] ), CONCATENATEX( VALUES( Company[Company] ), Company[Company], ", " ), "All companies" )
+			VAR _period = IF( _first = _last, FORMAT( _last, "mmm yyyy", "en-US" ), FORMAT( _first, "mmm", "en-US" ) & " to " & FORMAT( _last, "mmm yyyy", "en-US" ) )
+			
+			RETURN
+			    SELECTEDVALUE( 'Reporting Currency'[Currency], "EUR" ) & "  |  " & _company & "  |  " & _period
+		displayFolder: 5 Report format\2 Titles
+		lineageTag: 51eb2d65-a0a9-5894-aa30-540f1e59100a
+
+	/// Last closed month, for the top bar. Standalone measure.
+	measure 'Data As Of' =
+			
+			VAR _last = CALCULATE( MAX( 'Calendar'[Month] ), REMOVEFILTERS( 'Calendar' ), 'Calendar'[Is Closed] )
+			
+			RETURN
+			    "Closed months: up to " & FORMAT( _last, "mmm yyyy", "en-US" )
+		displayFolder: 5 Report format\2 Titles
+		lineageTag: e453150e-9eb4-54c1-b5a9-16eab5f5f276
+
+	/// Subtitle of the ΔPY chart; says when there is nothing to compare with. Standalone measure.
+	measure 'Change Note' =
+			
+			IF( ISBLANK( [EBITDA Prior Year] ), "No data for the prior year", "ΔPY by section" )
+		displayFolder: 5 Report format\2 Titles
+		lineageTag: 3c31b1fe-ea03-50c1-bb87-92bde8172426
+
+	/// Subtitle of the ΔBU chart; says when there is nothing to compare with. Standalone measure.
+	measure 'Variance Note' =
+			
+			IF( ISBLANK( [EBITDA Budget] ), "No budget for this period", "ΔBU by section" )
+		displayFolder: 5 Report format\2 Titles
+		lineageTag: e1e1d9a4-7841-5fac-afbd-0cf589b5b562
+
+	/// Text of the button that opens the data checks. Standalone measure.
+	measure 'Data Checks Button' =
+			
+			"Data checks: " & [Records to Correct]
+		displayFolder: 5 Report format\2 Titles
+		lineageTag: aec593ba-b141-5559-b316-cae1c3e1e827
+
+	/// Gross sales, converted row by row. Building block of [First | Net sales] and [First | Actual].
+	measure 'First | Gross sales' =
+			
+			VAR _currency = SELECTEDVALUE( 'Reporting Currency'[Currency], "EUR" )
+			
+			RETURN
+			    SUMX(
+			        Sales,
+			        Sales[Gross Amount]
+			            * LOOKUPVALUE(
+			                'Exchange Rates'[Rate],
+			                'Exchange Rates'[Month], RELATED( 'Calendar'[Month] ),
+			                'Exchange Rates'[Currency Code], Sales[Currency Code],
+			                'Exchange Rates'[Reporting Currency], _currency
+			            )
+			    )
+		formatString: #,0;-#,0;0
+		isHidden
+		displayFolder: 9 Performance test\First version
+		lineageTag: 83a94d18-8cae-567e-87b6-d58d000a9f66
+
+	/// Discounts, converted row by row. Building block of [First | Net sales] and [First | Actual].
+	measure 'First | Discounts' =
+			
+			VAR _currency = SELECTEDVALUE( 'Reporting Currency'[Currency], "EUR" )
+			
+			RETURN
+			    SUMX(
+			        Sales,
+			        -Sales[Discount Amount]
+			            * LOOKUPVALUE(
+			                'Exchange Rates'[Rate],
+			                'Exchange Rates'[Month], RELATED( 'Calendar'[Month] ),
+			                'Exchange Rates'[Currency Code], Sales[Currency Code],
+			                'Exchange Rates'[Reporting Currency], _currency
+			            )
+			    )
+		formatString: #,0;-#,0;0
+		isHidden
+		displayFolder: 9 Performance test\First version
+		lineageTag: fb725731-fd3c-52a4-aad8-2ee74bdfbeed
+
+	/// Returns, converted row by row. Building block of [First | Net sales] and [First | Actual].
+	measure 'First | Returns' =
+			
+			VAR _currency = SELECTEDVALUE( 'Reporting Currency'[Currency], "EUR" )
+			
+			RETURN
+			    SUMX(
+			        Sales,
+			        -Sales[Return Amount]
+			            * LOOKUPVALUE(
+			                'Exchange Rates'[Rate],
+			                'Exchange Rates'[Month], RELATED( 'Calendar'[Month] ),
+			                'Exchange Rates'[Currency Code], Sales[Currency Code],
+			                'Exchange Rates'[Reporting Currency], _currency
+			            )
+			    )
+		formatString: #,0;-#,0;0
+		isHidden
+		displayFolder: 9 Performance test\First version
+		lineageTag: 3e48abb7-1c27-5335-8093-0787647a06e6
+
+	/// Product cost, converted row by row. Building block of [First | Cost of sales] and [First | Actual].
+	measure 'First | Product cost' =
+			
+			VAR _currency = SELECTEDVALUE( 'Reporting Currency'[Currency], "EUR" )
+			
+			RETURN
+			    SUMX(
+			        Sales,
+			        -Sales[Product Cost]
+			            * LOOKUPVALUE(
+			                'Exchange Rates'[Rate],
+			                'Exchange Rates'[Month], RELATED( 'Calendar'[Month] ),
+			                'Exchange Rates'[Currency Code], Sales[Currency Code],
+			                'Exchange Rates'[Reporting Currency], _currency
+			            )
+			    )
+		formatString: #,0;-#,0;0
+		isHidden
+		displayFolder: 9 Performance test\First version
+		lineageTag: 980cd7d8-f6b6-5c72-ad90-38760301f559
+
+	/// Shipping and packaging, converted row by row. Building block of [First | Cost of sales] and [First | Actual].
+	measure 'First | Shipping and packaging' =
+			
+			VAR _currency = SELECTEDVALUE( 'Reporting Currency'[Currency], "EUR" )
+			
+			RETURN
+			    CALCULATE(
+			        SUMX(
+			            'Supplier Invoices',
+			            -'Supplier Invoices'[Amount]
+			                * LOOKUPVALUE(
+			                    'Exchange Rates'[Rate],
+			                    'Exchange Rates'[Month], RELATED( 'Calendar'[Month] ),
+			                    'Exchange Rates'[Currency Code], 'Supplier Invoices'[Currency Code],
+			                    'Exchange Rates'[Reporting Currency], _currency
+			                )
+			        ),
+			        REMOVEFILTERS( 'Income Statement' ),
+			        'Income Statement'[Line] = "Shipping and packaging"
+			    )
+		formatString: #,0;-#,0;0
+		isHidden
+		displayFolder: 9 Performance test\First version
+		lineageTag: a9284803-1bb6-5792-9d4b-a089bddcf0b1
+
+	/// Payment fees, converted row by row. Building block of [First | Cost of sales] and [First | Actual].
+	measure 'First | Payment fees' =
+			
+			VAR _currency = SELECTEDVALUE( 'Reporting Currency'[Currency], "EUR" )
+			
+			RETURN
+			    CALCULATE(
+			        SUMX(
+			            'Supplier Invoices',
+			            -'Supplier Invoices'[Amount]
+			                * LOOKUPVALUE(
+			                    'Exchange Rates'[Rate],
+			                    'Exchange Rates'[Month], RELATED( 'Calendar'[Month] ),
+			                    'Exchange Rates'[Currency Code], 'Supplier Invoices'[Currency Code],
+			                    'Exchange Rates'[Reporting Currency], _currency
+			                )
+			        ),
+			        REMOVEFILTERS( 'Income Statement' ),
+			        'Income Statement'[Line] = "Payment fees"
+			    )
+		formatString: #,0;-#,0;0
+		isHidden
+		displayFolder: 9 Performance test\First version
+		lineageTag: 36989456-1d32-5ec6-a659-6a038fb5cd99
+
+	/// Rent, converted row by row. Building block of [First | Store costs] and [First | Actual].
+	measure 'First | Rent' =
+			
+			VAR _currency = SELECTEDVALUE( 'Reporting Currency'[Currency], "EUR" )
+			
+			RETURN
+			    CALCULATE(
+			        SUMX(
+			            'Month-End Close',
+			            -'Month-End Close'[Amount]
+			                * LOOKUPVALUE(
+			                    'Exchange Rates'[Rate],
+			                    'Exchange Rates'[Month], RELATED( 'Calendar'[Month] ),
+			                    'Exchange Rates'[Currency Code], 'Month-End Close'[Currency Code],
+			                    'Exchange Rates'[Reporting Currency], _currency
+			                )
+			        ),
+			        REMOVEFILTERS( 'Income Statement' ),
+			        'Income Statement'[Line] = "Rent"
+			    )
+		formatString: #,0;-#,0;0
+		isHidden
+		displayFolder: 9 Performance test\First version
+		lineageTag: 8b97afa7-1716-5554-8053-ade2758aae3e
+
+	/// Utilities, converted row by row. Building block of [First | Store costs] and [First | Actual].
+	measure 'First | Utilities' =
+			
+			VAR _currency = SELECTEDVALUE( 'Reporting Currency'[Currency], "EUR" )
+			
+			RETURN
+			    CALCULATE(
+			        SUMX(
+			            'Supplier Invoices',
+			            -'Supplier Invoices'[Amount]
+			                * LOOKUPVALUE(
+			                    'Exchange Rates'[Rate],
+			                    'Exchange Rates'[Month], RELATED( 'Calendar'[Month] ),
+			                    'Exchange Rates'[Currency Code], 'Supplier Invoices'[Currency Code],
+			                    'Exchange Rates'[Reporting Currency], _currency
+			                )
+			        ),
+			        REMOVEFILTERS( 'Income Statement' ),
+			        'Income Statement'[Line] = "Utilities"
+			    )
+		formatString: #,0;-#,0;0
+		isHidden
+		displayFolder: 9 Performance test\First version
+		lineageTag: 37232b25-03fd-5fbb-b358-8b31f69e7e65
+
+	/// Online ads, converted row by row. Building block of [First | Marketing] and [First | Actual].
+	measure 'First | Online ads' =
+			
+			VAR _currency = SELECTEDVALUE( 'Reporting Currency'[Currency], "EUR" )
+			
+			RETURN
+			    CALCULATE(
+			        SUMX(
+			            'Supplier Invoices',
+			            -'Supplier Invoices'[Amount]
+			                * LOOKUPVALUE(
+			                    'Exchange Rates'[Rate],
+			                    'Exchange Rates'[Month], RELATED( 'Calendar'[Month] ),
+			                    'Exchange Rates'[Currency Code], 'Supplier Invoices'[Currency Code],
+			                    'Exchange Rates'[Reporting Currency], _currency
+			                )
+			        ),
+			        REMOVEFILTERS( 'Income Statement' ),
+			        'Income Statement'[Line] = "Online ads"
+			    )
+		formatString: #,0;-#,0;0
+		isHidden
+		displayFolder: 9 Performance test\First version
+		lineageTag: d6e012ff-5aaa-52f6-aaf9-895afbdf34f9
+
+	/// Events, converted row by row. Building block of [First | Marketing] and [First | Actual].
+	measure 'First | Events' =
+			
+			VAR _currency = SELECTEDVALUE( 'Reporting Currency'[Currency], "EUR" )
+			
+			RETURN
+			    CALCULATE(
+			        SUMX(
+			            'Supplier Invoices',
+			            -'Supplier Invoices'[Amount]
+			                * LOOKUPVALUE(
+			                    'Exchange Rates'[Rate],
+			                    'Exchange Rates'[Month], RELATED( 'Calendar'[Month] ),
+			                    'Exchange Rates'[Currency Code], 'Supplier Invoices'[Currency Code],
+			                    'Exchange Rates'[Reporting Currency], _currency
+			                )
+			        ),
+			        REMOVEFILTERS( 'Income Statement' ),
+			        'Income Statement'[Line] = "Events"
+			    )
+		formatString: #,0;-#,0;0
+		isHidden
+		displayFolder: 9 Performance test\First version
+		lineageTag: 856b732a-7b9a-5d42-baae-df7cbff8bf8d
+
+	/// Salaries, converted row by row. Building block of [First | People] and [First | Actual].
+	measure 'First | Salaries' =
+			
+			VAR _currency = SELECTEDVALUE( 'Reporting Currency'[Currency], "EUR" )
+			
+			RETURN
+			    CALCULATE(
+			        SUMX(
+			            'Month-End Close',
+			            -'Month-End Close'[Amount]
+			                * LOOKUPVALUE(
+			                    'Exchange Rates'[Rate],
+			                    'Exchange Rates'[Month], RELATED( 'Calendar'[Month] ),
+			                    'Exchange Rates'[Currency Code], 'Month-End Close'[Currency Code],
+			                    'Exchange Rates'[Reporting Currency], _currency
+			                )
+			        ),
+			        REMOVEFILTERS( 'Income Statement' ),
+			        'Income Statement'[Line] = "Salaries"
+			    )
+		formatString: #,0;-#,0;0
+		isHidden
+		displayFolder: 9 Performance test\First version
+		lineageTag: 875f7b0a-9c20-5231-8b29-d2003caf61f7
+
+	/// Social charges, converted row by row. Building block of [First | People] and [First | Actual].
+	measure 'First | Social charges' =
+			
+			VAR _currency = SELECTEDVALUE( 'Reporting Currency'[Currency], "EUR" )
+			
+			RETURN
+			    CALCULATE(
+			        SUMX(
+			            'Month-End Close',
+			            -'Month-End Close'[Amount]
+			                * LOOKUPVALUE(
+			                    'Exchange Rates'[Rate],
+			                    'Exchange Rates'[Month], RELATED( 'Calendar'[Month] ),
+			                    'Exchange Rates'[Currency Code], 'Month-End Close'[Currency Code],
+			                    'Exchange Rates'[Reporting Currency], _currency
+			                )
+			        ),
+			        REMOVEFILTERS( 'Income Statement' ),
+			        'Income Statement'[Line] = "Social charges"
+			    )
+		formatString: #,0;-#,0;0
+		isHidden
+		displayFolder: 9 Performance test\First version
+		lineageTag: 82c26e0a-ab3f-5c3d-ac78-91776388e5de
+
+	/// Software, converted row by row. Building block of [First | Administration] and [First | Actual].
+	measure 'First | Software' =
+			
+			VAR _currency = SELECTEDVALUE( 'Reporting Currency'[Currency], "EUR" )
+			
+			RETURN
+			    CALCULATE(
+			        SUMX(
+			            'Supplier Invoices',
+			            -'Supplier Invoices'[Amount]
+			                * LOOKUPVALUE(
+			                    'Exchange Rates'[Rate],
+			                    'Exchange Rates'[Month], RELATED( 'Calendar'[Month] ),
+			                    'Exchange Rates'[Currency Code], 'Supplier Invoices'[Currency Code],
+			                    'Exchange Rates'[Reporting Currency], _currency
+			                )
+			        ),
+			        REMOVEFILTERS( 'Income Statement' ),
+			        'Income Statement'[Line] = "Software"
+			    )
+		formatString: #,0;-#,0;0
+		isHidden
+		displayFolder: 9 Performance test\First version
+		lineageTag: 8e49fc5d-e398-5f3d-91d3-785ecdc3494b
+
+	/// Professional services, converted row by row. Building block of [First | Administration] and [First | Actual].
+	measure 'First | Professional services' =
+			
+			VAR _currency = SELECTEDVALUE( 'Reporting Currency'[Currency], "EUR" )
+			
+			RETURN
+			    CALCULATE(
+			        SUMX(
+			            'Supplier Invoices',
+			            -'Supplier Invoices'[Amount]
+			                * LOOKUPVALUE(
+			                    'Exchange Rates'[Rate],
+			                    'Exchange Rates'[Month], RELATED( 'Calendar'[Month] ),
+			                    'Exchange Rates'[Currency Code], 'Supplier Invoices'[Currency Code],
+			                    'Exchange Rates'[Reporting Currency], _currency
+			                )
+			        ),
+			        REMOVEFILTERS( 'Income Statement' ),
+			        'Income Statement'[Line] = "Professional services"
+			    )
+		formatString: #,0;-#,0;0
+		isHidden
+		displayFolder: 9 Performance test\First version
+		lineageTag: 37c6168f-f5d4-528b-843c-bf50512c8c73
+
+	/// Insurance, converted row by row. Building block of [First | Administration] and [First | Actual].
+	measure 'First | Insurance' =
+			
+			VAR _currency = SELECTEDVALUE( 'Reporting Currency'[Currency], "EUR" )
+			
+			RETURN
+			    CALCULATE(
+			        SUMX(
+			            'Supplier Invoices',
+			            -'Supplier Invoices'[Amount]
+			                * LOOKUPVALUE(
+			                    'Exchange Rates'[Rate],
+			                    'Exchange Rates'[Month], RELATED( 'Calendar'[Month] ),
+			                    'Exchange Rates'[Currency Code], 'Supplier Invoices'[Currency Code],
+			                    'Exchange Rates'[Reporting Currency], _currency
+			                )
+			        ),
+			        REMOVEFILTERS( 'Income Statement' ),
+			        'Income Statement'[Line] = "Insurance"
+			    )
+		formatString: #,0;-#,0;0
+		isHidden
+		displayFolder: 9 Performance test\First version
+		lineageTag: 439e81fb-9c12-5e60-8903-5a68d4df27f4
+
+	/// Travel, converted row by row. Building block of [First | Administration] and [First | Actual].
+	measure 'First | Travel' =
+			
+			VAR _currency = SELECTEDVALUE( 'Reporting Currency'[Currency], "EUR" )
+			
+			RETURN
+			    CALCULATE(
+			        SUMX(
+			            'Supplier Invoices',
+			            -'Supplier Invoices'[Amount]
+			                * LOOKUPVALUE(
+			                    'Exchange Rates'[Rate],
+			                    'Exchange Rates'[Month], RELATED( 'Calendar'[Month] ),
+			                    'Exchange Rates'[Currency Code], 'Supplier Invoices'[Currency Code],
+			                    'Exchange Rates'[Reporting Currency], _currency
+			                )
+			        ),
+			        REMOVEFILTERS( 'Income Statement' ),
+			        'Income Statement'[Line] = "Travel"
+			    )
+		formatString: #,0;-#,0;0
+		isHidden
+		displayFolder: 9 Performance test\First version
+		lineageTag: fdda44fe-f758-537e-ba51-4a2bef057ad9
+
+	/// Unassigned costs, converted row by row. Building block of [First | Administration] and [First | Actual].
+	measure 'First | Unassigned costs' =
+			
+			VAR _currency = SELECTEDVALUE( 'Reporting Currency'[Currency], "EUR" )
+			
+			RETURN
+			    CALCULATE(
+			        SUMX(
+			            'Supplier Invoices',
+			            -'Supplier Invoices'[Amount]
+			                * LOOKUPVALUE(
+			                    'Exchange Rates'[Rate],
+			                    'Exchange Rates'[Month], RELATED( 'Calendar'[Month] ),
+			                    'Exchange Rates'[Currency Code], 'Supplier Invoices'[Currency Code],
+			                    'Exchange Rates'[Reporting Currency], _currency
+			                )
+			        ),
+			        REMOVEFILTERS( 'Income Statement' ),
+			        'Income Statement'[Line] = "Unassigned costs"
+			    )
+		formatString: #,0;-#,0;0
+		isHidden
+		displayFolder: 9 Performance test\First version
+		lineageTag: a83867a4-a119-5581-874a-fe509cadedbb
+
+	/// Depreciation, converted row by row. Building block of [First | Operating profit] and [First | Actual].
+	measure 'First | Depreciation' =
+			
+			VAR _currency = SELECTEDVALUE( 'Reporting Currency'[Currency], "EUR" )
+			
+			RETURN
+			    CALCULATE(
+			        SUMX(
+			            'Month-End Close',
+			            -'Month-End Close'[Amount]
+			                * LOOKUPVALUE(
+			                    'Exchange Rates'[Rate],
+			                    'Exchange Rates'[Month], RELATED( 'Calendar'[Month] ),
+			                    'Exchange Rates'[Currency Code], 'Month-End Close'[Currency Code],
+			                    'Exchange Rates'[Reporting Currency], _currency
+			                )
+			        ),
+			        REMOVEFILTERS( 'Income Statement' ),
+			        'Income Statement'[Line] = "Depreciation"
+			    )
+		formatString: #,0;-#,0;0
+		isHidden
+		displayFolder: 9 Performance test\First version
+		lineageTag: c320c0fa-eb2e-5cb9-ba0b-339e5eb33ab3
+
+	/// Interest, converted row by row. Building block of [First | Interest and tax] and [First | Actual].
+	measure 'First | Interest' =
+			
+			VAR _currency = SELECTEDVALUE( 'Reporting Currency'[Currency], "EUR" )
+			
+			RETURN
+			    CALCULATE(
+			        SUMX(
+			            'Month-End Close',
+			            -'Month-End Close'[Amount]
+			                * LOOKUPVALUE(
+			                    'Exchange Rates'[Rate],
+			                    'Exchange Rates'[Month], RELATED( 'Calendar'[Month] ),
+			                    'Exchange Rates'[Currency Code], 'Month-End Close'[Currency Code],
+			                    'Exchange Rates'[Reporting Currency], _currency
+			                )
+			        ),
+			        REMOVEFILTERS( 'Income Statement' ),
+			        'Income Statement'[Line] = "Interest"
+			    )
+		formatString: #,0;-#,0;0
+		isHidden
+		displayFolder: 9 Performance test\First version
+		lineageTag: 5f8cc5e7-71c0-5975-875d-3f90b196d54a
+
+	/// Income tax, converted row by row. Building block of [First | Interest and tax] and [First | Actual].
+	measure 'First | Income tax' =
+			
+			VAR _currency = SELECTEDVALUE( 'Reporting Currency'[Currency], "EUR" )
+			
+			RETURN
+			    CALCULATE(
+			        SUMX(
+			            'Month-End Close',
+			            -'Month-End Close'[Amount]
+			                * LOOKUPVALUE(
+			                    'Exchange Rates'[Rate],
+			                    'Exchange Rates'[Month], RELATED( 'Calendar'[Month] ),
+			                    'Exchange Rates'[Currency Code], 'Month-End Close'[Currency Code],
+			                    'Exchange Rates'[Reporting Currency], _currency
+			                )
+			        ),
+			        REMOVEFILTERS( 'Income Statement' ),
+			        'Income Statement'[Line] = "Income tax"
+			    )
+		formatString: #,0;-#,0;0
+		isHidden
+		displayFolder: 9 Performance test\First version
+		lineageTag: 90f062a4-9dfd-5103-b95c-a71fca7be9b4
+
+	/// Net sales, sum of its rows. Building block of [First | Gross margin], [First | EBITDA margin] and 1 other measure.
+	measure 'First | Net sales' =
+			
+			[First | Gross sales]
+			    + [First | Discounts]
+			    + [First | Returns]
+		formatString: #,0;-#,0;0
+		isHidden
+		displayFolder: 9 Performance test\First version
+		lineageTag: 964f640e-91b5-554f-aa46-01392d59428a
+
+	/// Cost of sales, sum of its rows. Building block of [First | Gross margin] and [First | Actual].
+	measure 'First | Cost of sales' =
+			
+			[First | Product cost]
+			    + [First | Shipping and packaging]
+			    + [First | Payment fees]
+		formatString: #,0;-#,0;0
+		isHidden
+		displayFolder: 9 Performance test\First version
+		lineageTag: 5570dae3-b188-5b3b-949a-34eb31633709
+
+	/// Gross margin, sum of the sections above it. Building block of [First | EBITDA] and [First | Actual].
+	measure 'First | Gross margin' =
+			
+			[First | Net sales]
+			    + [First | Cost of sales]
+		formatString: #,0;-#,0;0
+		isHidden
+		displayFolder: 9 Performance test\First version
+		lineageTag: db4d49a1-64b2-5d27-a749-b38415e452d7
+
+	/// Store costs, sum of its rows. Building block of [First | EBITDA] and [First | Actual].
+	measure 'First | Store costs' =
+			
+			[First | Rent]
+			    + [First | Utilities]
+		formatString: #,0;-#,0;0
+		isHidden
+		displayFolder: 9 Performance test\First version
+		lineageTag: cbed7873-4f6c-53b7-8907-d59c5772d329
+
+	/// Marketing, sum of its rows. Building block of [First | EBITDA] and [First | Actual].
+	measure 'First | Marketing' =
+			
+			[First | Online ads]
+			    + [First | Events]
+		formatString: #,0;-#,0;0
+		isHidden
+		displayFolder: 9 Performance test\First version
+		lineageTag: a77dd645-7192-530d-9646-6ea4847416e4
+
+	/// People, sum of its rows. Building block of [First | EBITDA] and [First | Actual].
+	measure 'First | People' =
+			
+			[First | Salaries]
+			    + [First | Social charges]
+		formatString: #,0;-#,0;0
+		isHidden
+		displayFolder: 9 Performance test\First version
+		lineageTag: e4f241b0-7d77-5524-8d71-deb419494cbc
+
+	/// Administration, sum of its rows. Building block of [First | EBITDA] and [First | Actual].
+	measure 'First | Administration' =
+			
+			[First | Software]
+			    + [First | Professional services]
+			    + [First | Insurance]
+			    + [First | Travel]
+			    + [First | Unassigned costs]
+		formatString: #,0;-#,0;0
+		isHidden
+		displayFolder: 9 Performance test\First version
+		lineageTag: 9b866a61-4cca-5e2f-9585-20464fe90346
+
+	/// EBITDA, sum of the sections above it. Building block of [First | Operating profit], [First | EBITDA margin] and 1 other measure.
+	measure 'First | EBITDA' =
+			
+			[First | Gross margin]
+			    + [First | Store costs]
+			    + [First | Marketing]
+			    + [First | People]
+			    + [First | Administration]
+		formatString: #,0;-#,0;0
+		isHidden
+		displayFolder: 9 Performance test\First version
+		lineageTag: 7aa3c842-572c-5979-b0b8-106bb04ccd1c
+
+	/// Operating profit, sum of the sections above it. Building block of [First | Net profit] and [First | Actual].
+	measure 'First | Operating profit' =
+			
+			[First | EBITDA]
+			    + [First | Depreciation]
+		formatString: #,0;-#,0;0
+		isHidden
+		displayFolder: 9 Performance test\First version
+		lineageTag: 710399a7-0a39-545d-8f4a-0c7816426562
+
+	/// Interest and tax, sum of its rows. Building block of [First | Net profit] and [First | Actual].
+	measure 'First | Interest and tax' =
+			
+			[First | Interest]
+			    + [First | Income tax]
+		formatString: #,0;-#,0;0
+		isHidden
+		displayFolder: 9 Performance test\First version
+		lineageTag: 4b6fb1dc-b2b2-5755-b900-f8134e621b8d
+
+	/// Net profit, sum of the sections above it. Building block of [First | Actual].
+	measure 'First | Net profit' =
+			
+			[First | Operating profit]
+			    + [First | Interest and tax]
+		formatString: #,0;-#,0;0
+		isHidden
+		displayFolder: 9 Performance test\First version
+		lineageTag: 8118a359-da5d-5b28-b8d9-a3619308c50f
+
+	/// EBITDA as a share of net sales. Building block of [First | Actual].
+	measure 'First | EBITDA margin' =
+			
+			DIVIDE( [First | EBITDA], [First | Net sales] )
+		formatString: 0.0%;-0.0%;0.0%
+		isHidden
+		displayFolder: 9 Performance test\First version
+		lineageTag: 6720b295-0ce0-54bd-bab1-afca60381491
+
+	/// Statement amount in the first version: one branch for every row. Standalone measure.
+	measure 'First | Actual' =
+			
+			SWITCH(
+			    TRUE(),
+			    SELECTEDVALUE( 'Income Statement'[Line] ) = "Gross sales", [First | Gross sales],
+			    SELECTEDVALUE( 'Income Statement'[Line] ) = "Discounts", [First | Discounts],
+			    SELECTEDVALUE( 'Income Statement'[Line] ) = "Returns", [First | Returns],
+			    SELECTEDVALUE( 'Income Statement'[Line] ) = "Product cost", [First | Product cost],
+			    SELECTEDVALUE( 'Income Statement'[Line] ) = "Shipping and packaging", [First | Shipping and packaging],
+			    SELECTEDVALUE( 'Income Statement'[Line] ) = "Payment fees", [First | Payment fees],
+			    SELECTEDVALUE( 'Income Statement'[Line] ) = "Gross margin", [First | Gross margin],
+			    SELECTEDVALUE( 'Income Statement'[Line] ) = "Rent", [First | Rent],
+			    SELECTEDVALUE( 'Income Statement'[Line] ) = "Utilities", [First | Utilities],
+			    SELECTEDVALUE( 'Income Statement'[Line] ) = "Online ads", [First | Online ads],
+			    SELECTEDVALUE( 'Income Statement'[Line] ) = "Events", [First | Events],
+			    SELECTEDVALUE( 'Income Statement'[Line] ) = "Salaries", [First | Salaries],
+			    SELECTEDVALUE( 'Income Statement'[Line] ) = "Social charges", [First | Social charges],
+			    SELECTEDVALUE( 'Income Statement'[Line] ) = "Software", [First | Software],
+			    SELECTEDVALUE( 'Income Statement'[Line] ) = "Professional services", [First | Professional services],
+			    SELECTEDVALUE( 'Income Statement'[Line] ) = "Insurance", [First | Insurance],
+			    SELECTEDVALUE( 'Income Statement'[Line] ) = "Travel", [First | Travel],
+			    SELECTEDVALUE( 'Income Statement'[Line] ) = "Unassigned costs", [First | Unassigned costs],
+			    SELECTEDVALUE( 'Income Statement'[Line] ) = "EBITDA", [First | EBITDA],
+			    SELECTEDVALUE( 'Income Statement'[Line] ) = "Depreciation", [First | Depreciation],
+			    SELECTEDVALUE( 'Income Statement'[Line] ) = "Operating profit", [First | Operating profit],
+			    SELECTEDVALUE( 'Income Statement'[Line] ) = "Interest", [First | Interest],
+			    SELECTEDVALUE( 'Income Statement'[Line] ) = "Income tax", [First | Income tax],
+			    SELECTEDVALUE( 'Income Statement'[Line] ) = "Net profit", [First | Net profit],
+			    SELECTEDVALUE( 'Income Statement'[Line] ) = "EBITDA margin", [First | EBITDA margin],
+			    SELECTEDVALUE( 'Income Statement'[Section] ) = "Net sales", [First | Net sales],
+			    SELECTEDVALUE( 'Income Statement'[Section] ) = "Cost of sales", [First | Cost of sales],
+			    SELECTEDVALUE( 'Income Statement'[Section] ) = "Gross margin", [First | Gross margin],
+			    SELECTEDVALUE( 'Income Statement'[Section] ) = "Store costs", [First | Store costs],
+			    SELECTEDVALUE( 'Income Statement'[Section] ) = "Marketing", [First | Marketing],
+			    SELECTEDVALUE( 'Income Statement'[Section] ) = "People", [First | People],
+			    SELECTEDVALUE( 'Income Statement'[Section] ) = "Administration", [First | Administration],
+			    SELECTEDVALUE( 'Income Statement'[Section] ) = "EBITDA", [First | EBITDA],
+			    SELECTEDVALUE( 'Income Statement'[Section] ) = "Depreciation", [First | Depreciation],
+			    SELECTEDVALUE( 'Income Statement'[Section] ) = "Operating profit", [First | Operating profit],
+			    SELECTEDVALUE( 'Income Statement'[Section] ) = "Interest and tax", [First | Interest and tax],
+			    SELECTEDVALUE( 'Income Statement'[Section] ) = "Net profit", [First | Net profit],
+			    SELECTEDVALUE( 'Income Statement'[Section] ) = "EBITDA margin", [First | EBITDA margin],
+			    [First | Net profit]
+			)
+		formatString: #,0;-#,0;0
+		isHidden
+		displayFolder: 9 Performance test\First version
+		lineageTag: b098ad25-f2d9-519a-a405-98bfe60a1abb
+
+	column Value
+		dataType: string
+		isHidden
+		lineageTag: aae8ce5f-df35-5f69-8a25-4e47b9de4b9f
+		summarizeBy: none
+		sourceColumn: Value
+
+	partition _Measures = m
+		mode: import
+		queryGroup: '6 Report settings'
+		source = #table(type table [Value = text], {})
+

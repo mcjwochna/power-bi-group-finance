@@ -1,0 +1,100 @@
+/// Supplier invoices from Airtable that passed the checks. One row per invoice.
+table 'Supplier Invoices'
+	lineageTag: b67ef37c-50b8-56f8-b491-bf00187ec066
+
+	/// Number from the supplier.
+	column 'Invoice No'
+		dataType: string
+		lineageTag: c2ce679a-7c62-5672-af29-3b60d263c7ab
+		summarizeBy: none
+		sourceColumn: Invoice No
+
+		annotation SummarizationSetBy = User
+
+	/// Supplier name.
+	column Supplier
+		dataType: string
+		lineageTag: a44e614c-5f58-59b0-85c3-5ff31e985a0c
+		summarizeBy: none
+		sourceColumn: Supplier
+
+		annotation SummarizationSetBy = User
+
+	/// Key to Company.
+	column 'Company Code'
+		dataType: string
+		isHidden
+		displayFolder: Keys
+		lineageTag: 2b53fd69-1974-5a52-baa6-f962e951bd64
+		summarizeBy: none
+		sourceColumn: Company Code
+
+		annotation SummarizationSetBy = User
+
+	/// Cost category typed in Airtable. Can be empty.
+	column Category
+		dataType: string
+		lineageTag: 0f3f6896-0e77-510e-81d3-1baa2f7bf0db
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = User
+
+	/// Key to Income Statement. Unassigned costs when the category is empty.
+	column 'Statement Line'
+		dataType: string
+		isHidden
+		displayFolder: Keys
+		lineageTag: 037c0cf0-5e7b-5bd5-a6d9-54654c41a5cf
+		summarizeBy: none
+		sourceColumn: Statement Line
+
+		annotation SummarizationSetBy = User
+
+	/// Key to Calendar.
+	column 'Invoice Date'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		displayFolder: Dates
+		lineageTag: e4e04705-2e58-51a6-a86c-e7b530f3824b
+		summarizeBy: none
+		sourceColumn: Invoice Date
+
+		annotation SummarizationSetBy = User
+
+	/// Net amount in the currency of the invoice.
+	column Amount
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		displayFolder: Amounts
+		lineageTag: ad57c242-a19d-527c-8381-afeaaec5e1ae
+		summarizeBy: none
+		sourceColumn: Amount
+
+		annotation SummarizationSetBy = User
+
+	/// Currency of the invoice.
+	column 'Currency Code'
+		dataType: string
+		isHidden
+		displayFolder: Keys
+		lineageTag: 2d4c33d9-4f41-50a6-ad35-f10ffa87c74d
+		summarizeBy: none
+		sourceColumn: Currency Code
+
+		annotation SummarizationSetBy = User
+
+	partition 'Supplier Invoices' = m
+		mode: import
+		queryGroup: '4 Fact tables'
+		source =
+				let
+				    Source = #"Checked invoices",
+				    Accepted = Table.SelectRows(Source, each [Reason] = null),
+				    Result = Table.SelectColumns(Accepted, {"Invoice No", "Supplier", "Company Code", "Category", "Statement Line", "Invoice Date", "Amount", "Currency Code"})
+				in
+				    Result
+
+	annotation PBI_ResultType = Table
+

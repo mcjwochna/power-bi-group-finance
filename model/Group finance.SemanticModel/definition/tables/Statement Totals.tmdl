@@ -1,0 +1,109 @@
+/// Prepared totals of the income statement by scenario, month, company, line and reporting currency. Calculated once, during refresh.
+table 'Statement Totals'
+	isHidden
+	lineageTag: 35c97945-bb23-5b50-9e75-5fc9a4a399f0
+
+	/// Actual or Budget.
+	column Scenario
+		dataType: string
+		lineageTag: a31f020c-6ecd-591e-893a-78e63246d022
+		summarizeBy: none
+		sourceColumn: [Scenario]
+
+		annotation SummarizationSetBy = User
+
+	/// Key to Calendar.
+	column Month
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: 1439a4f2-fc1f-5381-aabe-f9d7435e05b5
+		summarizeBy: none
+		sourceColumn: [Month]
+
+		annotation SummarizationSetBy = User
+
+	/// Key to Company.
+	column 'Company Code'
+		dataType: string
+		lineageTag: de8c750a-38d9-5504-8d6c-2c0e1d10e353
+		summarizeBy: none
+		sourceColumn: [Company Code]
+
+		annotation SummarizationSetBy = User
+
+	/// Key to Income Statement.
+	column 'Statement Line'
+		dataType: string
+		lineageTag: e2c911a0-3533-5975-885c-6de3c753d8ec
+		summarizeBy: none
+		sourceColumn: [Statement Line]
+
+		annotation SummarizationSetBy = User
+
+	/// Key to Reporting Currency.
+	column 'Reporting Currency'
+		dataType: string
+		lineageTag: 34cba316-4911-5f6b-8d4d-e7937a2da398
+		summarizeBy: none
+		sourceColumn: [Reporting Currency]
+
+		annotation SummarizationSetBy = User
+
+	/// Amount in the reporting currency. Costs are negative.
+	column Amount
+		dataType: double
+		formatString: #,0.00
+		lineageTag: bd04c882-3249-5d4a-8380-0ec957b96edb
+		summarizeBy: none
+		sourceColumn: [Amount]
+
+		annotation SummarizationSetBy = User
+
+	partition 'Statement Totals' = calculated
+		mode: import
+		source =
+				VAR _lastRateMonth = MAX( 'Exchange Rates'[Month] )
+				VAR _sales =
+				    ADDCOLUMNS(
+				        SUMMARIZE( Sales, 'Calendar'[Month], Sales[Company Code], Sales[Currency Code] ),
+				        "@gross", CALCULATE( SUM( Sales[Gross Amount] ) ),
+				        "@discount", CALCULATE( SUM( Sales[Discount Amount] ) ),
+				        "@return", CALCULATE( SUM( Sales[Return Amount] ) ),
+				        "@cost", CALCULATE( SUM( Sales[Product Cost] ) )
+				    )
+				VAR _source =
+				    UNION(
+				        SELECTCOLUMNS( _sales, "Scenario", "Actual", "Month", 'Calendar'[Month], "Company Code", Sales[Company Code], "Statement Line", "Gross sales", "Currency Code", Sales[Currency Code], "@local", [@gross] ),
+				        SELECTCOLUMNS( _sales, "Scenario", "Actual", "Month", 'Calendar'[Month], "Company Code", Sales[Company Code], "Statement Line", "Discounts", "Currency Code", Sales[Currency Code], "@local", -[@discount] ),
+				        SELECTCOLUMNS( _sales, "Scenario", "Actual", "Month", 'Calendar'[Month], "Company Code", Sales[Company Code], "Statement Line", "Returns", "Currency Code", Sales[Currency Code], "@local", -[@return] ),
+				        SELECTCOLUMNS( _sales, "Scenario", "Actual", "Month", 'Calendar'[Month], "Company Code", Sales[Company Code], "Statement Line", "Product cost", "Currency Code", Sales[Currency Code], "@local", -[@cost] ),
+				        SELECTCOLUMNS( 'Supplier Invoices', "Scenario", "Actual", "Month", RELATED( 'Calendar'[Month] ), "Company Code", 'Supplier Invoices'[Company Code], "Statement Line", 'Supplier Invoices'[Statement Line], "Currency Code", 'Supplier Invoices'[Currency Code], "@local", -'Supplier Invoices'[Amount] ),
+				        SELECTCOLUMNS( 'Month-End Close', "Scenario", "Actual", "Month", 'Month-End Close'[Month], "Company Code", 'Month-End Close'[Company Code], "Statement Line", 'Month-End Close'[Statement Line], "Currency Code", 'Month-End Close'[Currency Code], "@local", -'Month-End Close'[Amount] ),
+				        SELECTCOLUMNS( Budget, "Scenario", "Budget", "Month", Budget[Month], "Company Code", Budget[Company Code], "Statement Line", Budget[Statement Line], "Currency Code", "EUR", "@local", Budget[Amount] )
+				    )
+				VAR _converted =
+				    ADDCOLUMNS(
+				        CROSSJOIN( _source, SELECTCOLUMNS( 'Reporting Currency', "Reporting Currency", 'Reporting Currency'[Currency] ) ),
+				        "@amount",
+				            [@local]
+				                * LOOKUPVALUE(
+				                    'Exchange Rates'[Rate],
+				                    'Exchange Rates'[Month], MIN( [Month], _lastRateMonth ),
+				                    'Exchange Rates'[Currency Code], [Currency Code],
+				                    'Exchange Rates'[Reporting Currency], [Reporting Currency]
+				                )
+				    )
+				
+				RETURN
+				    GROUPBY(
+				        _converted,
+				        [Scenario],
+				        [Month],
+				        [Company Code],
+				        [Statement Line],
+				        [Reporting Currency],
+				        "Amount", SUMX( CURRENTGROUP(), [@amount] )
+				    )
+				
+				// Budget months without a rate yet use the last known rate.
+

@@ -1,0 +1,103 @@
+/// One row per day, 2024 to 2026. Filters every fact table.
+table Calendar
+	lineageTag: 5cbffa06-3f5a-5ea5-8c99-4391f71ed788
+	dataCategory: Time
+
+	/// Key. One row per day.
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: yyyy-mm-dd
+		displayFolder: Day
+		lineageTag: 149ece65-a1b7-551b-aca7-9e4d49496e84
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = User
+
+	/// Calendar year.
+	column Year
+		dataType: int64
+		formatString: 0
+		displayFolder: Year
+		lineageTag: 032d24ff-4291-51ad-aa81-9c864f2f0472
+		summarizeBy: none
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = User
+
+	/// First day of the month.
+	column Month
+		dataType: dateTime
+		formatString: mmm yyyy
+		displayFolder: Month
+		lineageTag: 85773d7d-4d9f-56cc-b066-7a62bd446e23
+		summarizeBy: none
+		sourceColumn: Month
+
+		annotation SummarizationSetBy = User
+
+	/// Short month name, sorted January to December.
+	column 'Month Name'
+		dataType: string
+		displayFolder: Month
+		lineageTag: 0c8ebfce-a7fe-51d3-b0da-c1f6a00c419b
+		summarizeBy: none
+		sourceColumn: Month Name
+		sortByColumn: 'Month Number'
+
+		annotation SummarizationSetBy = User
+
+	/// 1 to 12. Sorts the month name.
+	column 'Month Number'
+		dataType: int64
+		isHidden
+		formatString: 0
+		displayFolder: Technical
+		lineageTag: ae7e1434-d3d7-57ca-a535-5022650207fe
+		summarizeBy: none
+		sourceColumn: Month Number
+
+		annotation SummarizationSetBy = User
+
+	/// Running month number. The prior year is 12 less.
+	column 'Month Index'
+		dataType: int64
+		isHidden
+		formatString: 0
+		displayFolder: Technical
+		lineageTag: b6cd2909-3d30-51a7-9dbe-a92bd92cb351
+		summarizeBy: none
+		sourceColumn: Month Index
+
+		annotation SummarizationSetBy = User
+
+	/// True up to the last month that accounting closed.
+	column 'Is Closed'
+		dataType: boolean
+		isHidden
+		displayFolder: Technical
+		lineageTag: 6e3fb6d1-f539-52c8-ad19-dcb3b78d4077
+		summarizeBy: none
+		sourceColumn: Is Closed
+
+		annotation SummarizationSetBy = User
+
+	partition Calendar = m
+		mode: import
+		queryGroup: '5 Dimension tables'
+		source =
+				let
+				    Dates = List.Dates(#date(2024, 1, 1), Duration.Days(#date(2026, 12, 31) - #date(2024, 1, 1)) + 1, #duration(1, 0, 0, 0)),
+				    Source = Table.FromColumns({Dates}, type table [Date = date]),
+				    Year = Table.AddColumn(Source, "Year", each Date.Year([Date]), Int64.Type),
+				    Month = Table.AddColumn(Year, "Month", each Date.StartOfMonth([Date]), type date),
+				    MonthName = Table.AddColumn(Month, "Month Name", each Date.ToText([Date], "MMM", "en-US"), type text),
+				    MonthNumber = Table.AddColumn(MonthName, "Month Number", each Date.Month([Date]), Int64.Type),
+				    MonthIndex = Table.AddColumn(MonthNumber, "Month Index", each Date.Year([Date]) * 12 + Date.Month([Date]), Int64.Type),
+				    IsClosed = Table.AddColumn(MonthIndex, "Is Closed", each [Month] <= LastClosedMonth, type logical)
+				in
+				    IsClosed
+
+	annotation PBI_ResultType = Table
+

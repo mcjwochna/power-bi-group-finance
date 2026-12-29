@@ -1,0 +1,145 @@
+/// Folder with the sample data. Change it after you copy the project.
+expression DataFolder = "C:\Group finance\data" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 99a71a84-9eb2-5076-912c-4595bdde6ca4
+	queryGroup: '1 Parameters'
+
+	annotation PBI_NavigationStepName = Navigation
+
+/// First day of the last month that accounting closed.
+expression LastClosedMonth = #date(2026, 11, 1) meta [IsParameterQuery=true, Type="Date", IsParameterQueryRequired=true]
+	lineageTag: 552e7896-c60e-5c24-8e03-a88aa012c96f
+	queryGroup: '1 Parameters'
+
+	annotation PBI_NavigationStepName = Navigation
+
+/// Reads all pages of one Airtable table. Collects the field names first, because Airtable leaves out empty fields.
+expression AirtableTable =
+		(TableName as text) as table =>
+		let
+		    // 1. All pages of the table, 100 records each
+		    Pages = Table.SelectRows(Folder.Files(DataFolder & "\airtable\" & TableName), each [Extension] = ".json"),
+		    Records = List.Combine(List.Transform(Pages[Content], each Json.Document(_)[records])),
+		    Fields = List.Transform(Records, each [fields]),
+		
+		    // 2. One column for each field name that occurs in any record
+		    FieldNames = List.Union(List.Transform(Fields, Record.FieldNames)),
+		    Result = Table.FromRecords(Fields, FieldNames, MissingField.UseNull)
+		in
+		    Result
+	lineageTag: b3294613-5bf7-53b0-ac4b-b106635db8e1
+	queryGroup: '2 Functions'
+
+	annotation PBI_NavigationStepName = Navigation
+
+/// Supplier invoices with their statement line and the reason why an invoice cannot be used. Not loaded.
+expression 'Checked invoices' =
+		let
+		    // 1. Source and types
+		    Source = AirtableTable("supplier_invoices"),
+		    Typed = Table.TransformColumnTypes(Source, {
+		        {"Invoice No", type text}, {"Supplier", type text}, {"Company", type text}, {"Category", type text},
+		        {"Invoice Date", type date}, {"Amount", type number}, {"Currency", type text}}, "en-US"),
+		
+		    // 2. Statement line of each cost category; no category = Unassigned costs
+		    Categories = AirtableTable("cost_categories"),
+		    Joined = Table.NestedJoin(Typed, {"Category"}, Categories, {"Category"}, "Map", JoinKind.LeftOuter),
+		    Mapped = Table.ExpandTableColumn(Joined, "Map", {"Statement Line"}),
+		    WithLine = Table.ReplaceValue(Mapped, null, "Unassigned costs", Replacer.ReplaceValue, {"Statement Line"}),
+		
+		    // 3. Copies: the same supplier and invoice number more than once
+		    Grouped = Table.Group(WithLine, {"Supplier", "Invoice No"}, {
+		        {"Rows", each Table.AddIndexColumn(_, "Copy", 1, 1, Int64.Type), type table}}),
+		    Numbered = Table.Combine(Grouped[Rows]),
+		
+		    // 4. Reason to leave the invoice out
+		    Checked = Table.AddColumn(Numbered, "Reason", each
+		        if [Copy] > 1 then "Duplicate invoice"
+		        else if [Invoice Date] < #date(2024, 1, 1) or [Invoice Date] > Date.EndOfMonth(LastClosedMonth)
+		            then "Invoice date outside the calendar"
+		        else null, type text),
+		    Renamed = Table.RenameColumns(Checked, {{"Company", "Company Code"}, {"Currency", "Currency Code"}}),
+		    Result = Table.TransformColumnTypes(Renamed, {
+		        {"Invoice No", type text}, {"Supplier", type text}, {"Company Code", type text}, {"Category", type text},
+		        {"Statement Line", type text}, {"Invoice Date", type date}, {"Amount", type number},
+		        {"Currency Code", type text}})
+		in
+		    Result
+	lineageTag: 0620c685-7bc6-5b63-8ea5-7b8604b15e88
+	queryGroup: '3 Sources\Airtable'
+
+	annotation PBI_NavigationStepName = Navigation
+
+/// All order lines from the monthly BigQuery exports. Not loaded.
+expression 'Order lines' =
+		let
+		    // One gzip file per month, as BigQuery exports them
+		    Files = Table.SelectRows(Folder.Files(DataFolder & "\bigquery"), each Text.EndsWith([Name], ".csv.gz")),
+		    ReadFile = (content as binary) as table => Table.PromoteHeaders(
+		        Csv.Document(Binary.Decompress(content, Compression.GZip), [Delimiter = ",", Encoding = 65001]),
+		        [PromoteAllScalars = true]),
+		    Combined = Table.Combine(List.Transform(Files[Content], ReadFile))
+		in
+		    Combined
+	lineageTag: c179b5df-71e3-5bc4-ae96-89f7a82a83fa
+	queryGroup: '3 Sources\BigQuery'
+
+	annotation PBI_NavigationStepName = Navigation
+
+/// Rows of all month-end workbooks, with the company and month from the file name. Not loaded.
+expression 'Month-end files' =
+		let
+		    // One workbook per company and month, for example Close_RTL_2026-03.xlsx
+		    Files = Table.SelectRows(Folder.Files(DataFolder & "\sharepoint"), each Text.StartsWith([Name], "Close_")),
+		    ReadFile = (name as text, content as binary) as table =>
+		        let
+		            Sheet = Excel.Workbook(content, null, true){[Item = "Close", Kind = "Sheet"]}[Data],
+		            Rows = Table.PromoteHeaders(Table.Skip(Sheet, each [Column1] <> "Position"), [PromoteAllScalars = true]),
+		            WithCompany = Table.AddColumn(Rows, "Company Code", each Text.BetweenDelimiters(name, "_", "_")),
+		            WithMonth = Table.AddColumn(WithCompany, "Month", each Date.FromText(Text.Middle(name, 10, 7) & "-01", [Format = "yyyy-MM-dd"]))
+		        in
+		            WithMonth,
+		    Combined = Table.Combine(List.Transform(Table.ToRecords(Files), each ReadFile([Name], [Content])))
+		in
+		    Combined
+	lineageTag: 97fce2dc-11e9-59ca-ad3d-f2a37b3b9a3f
+	queryGroup: '3 Sources\SharePoint'
+
+	annotation PBI_NavigationStepName = Navigation
+
+/// The budget as it is in the sheet: months in columns. Not loaded.
+expression 'Budget sheet' =
+		let
+		    // Months are columns in the sheet
+		    Source = Csv.Document(File.Contents(DataFolder & "\google-sheets\budget_2026.csv"), [Delimiter = ",", Encoding = 65001]),
+		    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true])
+		in
+		    Headers
+	lineageTag: 8c986162-2596-5a4b-92cd-13255d5dcb18
+	queryGroup: '3 Sources\Google Sheets'
+
+	annotation PBI_NavigationStepName = Navigation
+
+/// The exchange rates as they are in the sheet. Not loaded.
+expression 'Rate sheet' =
+		let
+		    // EUR value of one unit
+		    Source = Csv.Document(File.Contents(DataFolder & "\google-sheets\exchange_rates.csv"), [Delimiter = ",", Encoding = 65001]),
+		    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true])
+		in
+		    Headers
+	lineageTag: c95fd53e-579e-5dae-a61e-479615ac9355
+	queryGroup: '3 Sources\Google Sheets'
+
+	annotation PBI_NavigationStepName = Navigation
+
+/// The product list as it is in Airtable. Not loaded.
+expression 'Product list' =
+		let
+		    Source = AirtableTable("products")
+		in
+		    Source
+	lineageTag: 16866b02-c35f-5e56-b98d-881a923b69eb
+	queryGroup: '3 Sources\Airtable'
+
+	annotation PBI_NavigationStepName = Navigation
+

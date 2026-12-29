@@ -1,0 +1,67 @@
+{
+ "records": [
+  {
+   "id": "reccos000001",
+   "fields": {
+    "Category": "Shipping",
+    "Statement Line": "Shipping and packaging"
+   }
+  },
+  {
+   "id": "reccos000002",
+   "fields": {
+    "Category": "Payment fees",
+    "Statement Line": "Payment fees"
+   }
+  },
+  {
+   "id": "reccos000003",
+   "fields": {
+    "Category": "Utilities",
+    "Statement Line": "Utilities"
+   }
+  },
+  {
+   "id": "reccos000004",
+   "fields": {
+    "Category": "Online ads",
+    "Statement Line": "Online ads"
+   }
+  },
+  {
+   "id": "reccos000005",
+   "fields": {
+    "Category": "Events",
+    "Statement Line": "Events"
+   }
+  },
+  {
+   "id": "reccos000006",
+   "fields": {
+    "Category": "Software",
+    "Statement Line": "Software"
+   }
+  },
+  {
+   "id": "reccos000007",
+   "fields": {
+    "Category": "Professional services",
+    "Statement Line": "Professional services"
+   }
+  },
+  {
+   "id": "reccos000008",
+   "fields": {
+    "Category": "Insurance",
+    "Statement Line": "Insurance"
+   }
+  },
+  {
+   "id": "reccos000009",
+   "fields": {
+    "Category": "Travel",
+    "Statement Line": "Travel"
+   }
+  }
+ ]
+}

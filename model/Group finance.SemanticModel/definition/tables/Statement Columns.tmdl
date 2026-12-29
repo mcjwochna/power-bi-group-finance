@@ -1,0 +1,63 @@
+/// Columns of the page Income statement: twelve months, then AC (actual), PY (prior year) and the change.
+table 'Statement Columns'
+	lineageTag: cb22a02b-b309-562b-b907-f29363c40012
+
+	/// Header of the column.
+	column Column
+		dataType: string
+		isKey
+		lineageTag: 7afb41fb-5fc1-5c3d-95fe-36258b7c8d05
+		summarizeBy: none
+		sourceColumn: Column
+		sortByColumn: 'Column Order'
+
+		annotation SummarizationSetBy = User
+
+	/// Sorts the columns.
+	column 'Column Order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		displayFolder: Technical
+		lineageTag: e891bc47-597c-5f57-97ed-33d2298d2c4b
+		summarizeBy: none
+		sourceColumn: Column Order
+
+		annotation SummarizationSetBy = User
+
+	/// 1 to 12 for a month, empty for the other columns.
+	column 'Month Number'
+		dataType: int64
+		isHidden
+		formatString: 0
+		displayFolder: Technical
+		lineageTag: fefbac0f-258b-59cf-b8c4-828ab4801ea2
+		summarizeBy: none
+		sourceColumn: Month Number
+
+		annotation SummarizationSetBy = User
+
+	/// Month, AC, PY, Change or Change %. Tells the measure what to show.
+	column Kind
+		dataType: string
+		isHidden
+		displayFolder: Technical
+		lineageTag: 6efc93a7-579a-5c29-b673-5179bd530b49
+		summarizeBy: none
+		sourceColumn: Kind
+
+		annotation SummarizationSetBy = User
+
+	partition 'Statement Columns' = m
+		mode: import
+		queryGroup: '6 Report settings'
+		source =
+				let
+				    Months = List.Transform({1..12}, each {Date.ToText(#date(2026, _, 1), "MMM", "en-US"), _, _, "Month"}),
+				    Others = {{"AC", 13, null, "AC"}, {"PY", 14, null, "PY"}, {"ΔPY", 15, null, "Change"}, {"ΔPY %", 16, null, "Change %"}},
+				    Result = #table(type table [Column = text, Column Order = Int64.Type, Month Number = Int64.Type, Kind = text], Months & Others)
+				in
+				    Result
+
+	annotation PBI_ResultType = Table
+

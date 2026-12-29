@@ -1,0 +1,44 @@
+/// The three companies of the group.
+table Company
+	lineageTag: 8711bd9d-1a7d-50f1-9f6e-58d082431bd5
+
+	/// Key. Used by every source system.
+	column 'Company Code'
+		dataType: string
+		isHidden
+		isKey
+		lineageTag: 74b39232-4cdf-5131-b38a-9da340125079
+		summarizeBy: none
+		sourceColumn: Company Code
+
+		annotation SummarizationSetBy = User
+
+	/// Company name for reports.
+	column Company
+		dataType: string
+		lineageTag: 8b366d10-3f37-5495-81f5-45fcd8c13323
+		summarizeBy: none
+		sourceColumn: Company
+
+		annotation SummarizationSetBy = User
+
+	/// Currency of the company's own books.
+	column 'Home Currency'
+		dataType: string
+		lineageTag: 549aadf5-b01a-540f-9c8f-3798d8c6a845
+		summarizeBy: none
+		sourceColumn: Home Currency
+
+		annotation SummarizationSetBy = User
+
+	partition Company = m
+		mode: import
+		queryGroup: '5 Dimension tables'
+		source =
+				#table(type table [Company Code = text, Company = text, Home Currency = text], {
+				    {"RTL", "Tarnfell Retail", "EUR"},
+				    {"ONL", "Tarnfell Online", "EUR"},
+				    {"UKI", "Tarnfell UK", "GBP"}})
+
+	annotation PBI_ResultType = Table
+

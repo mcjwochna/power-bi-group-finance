@@ -1,0 +1,163 @@
+/// Records in the source systems that somebody should correct. Calculated during refresh.
+table 'Data Checks'
+	lineageTag: f82ec133-8379-5b3a-a4cd-2fae180da262
+
+	/// What is wrong.
+	column Check
+		dataType: string
+		lineageTag: ac3d83a1-47fa-545d-9b36-1474f6228488
+		summarizeBy: none
+		sourceColumn: [Check]
+
+		annotation SummarizationSetBy = User
+
+	/// Invoice number, or month and line of the workbook.
+	column Record
+		dataType: string
+		lineageTag: f750bcc6-dfe3-5509-9d7d-051ef8945dcb
+		summarizeBy: none
+		sourceColumn: [Record]
+
+		annotation SummarizationSetBy = User
+
+	/// System where the record must be corrected.
+	column Source
+		dataType: string
+		lineageTag: bb371d3b-b4a3-5b4a-acc6-96eef42da3b3
+		summarizeBy: none
+		sourceColumn: [Source]
+
+		annotation SummarizationSetBy = User
+
+	/// Key to Company.
+	column 'Company Code'
+		dataType: string
+		isHidden
+		lineageTag: b62e91e0-5559-53b5-9aaa-50c322123cfe
+		summarizeBy: none
+		sourceColumn: [Company Code]
+
+		annotation SummarizationSetBy = User
+
+	/// Date in the source system.
+	column 'Record Date'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 6493a249-6545-5c40-ab97-e05cf65e79c0
+		summarizeBy: none
+		sourceColumn: [Record Date]
+
+		annotation SummarizationSetBy = User
+
+	/// Amount in the currency of the record.
+	column Amount
+		dataType: double
+		formatString: #,0
+		lineageTag: cb843fa1-431b-5ed9-9017-7f47c2137efd
+		summarizeBy: none
+		sourceColumn: [Amount]
+
+		annotation SummarizationSetBy = User
+
+	/// Currency of the record.
+	column 'Currency Code'
+		dataType: string
+		lineageTag: 678cee91-8d8d-5dd2-b88a-986074065e51
+		summarizeBy: none
+		sourceColumn: [Currency Code]
+
+		annotation SummarizationSetBy = User
+
+	/// How the statement treats the record until it is corrected.
+	column 'In the Statement'
+		dataType: string
+		lineageTag: 8c2861ec-bda1-5171-a47b-67940e89361d
+		summarizeBy: none
+		sourceColumn: [In the Statement]
+
+		annotation SummarizationSetBy = User
+
+	/// Next step for the owner of the record.
+	column 'What to Do'
+		dataType: string
+		lineageTag: 0848f44d-b41c-5540-a1f3-51e546f88b9d
+		summarizeBy: none
+		sourceColumn: [What to Do]
+
+		annotation SummarizationSetBy = User
+
+	partition 'Data Checks' = calculated
+		mode: import
+		source =
+				VAR _knownCurrencies = DISTINCT( 'Exchange Rates'[Currency Code] )
+				VAR _expectedLines =
+				    CROSSJOIN(
+				        SELECTCOLUMNS( Company, "@company", Company[Company Code], "@currency", Company[Home Currency] ),
+				        DISTINCT( SELECTCOLUMNS( FILTER( 'Calendar', 'Calendar'[Is Closed] ), "@month", 'Calendar'[Month] ) ),
+				        SELECTCOLUMNS( DISTINCT( 'Month-End Close'[Statement Line] ), "@line", 'Month-End Close'[Statement Line] )
+				    )
+				VAR _missingLines =
+				    FILTER(
+				        _expectedLines,
+				        ISBLANK(
+				            LOOKUPVALUE(
+				                'Month-End Close'[Statement Line],
+				                'Month-End Close'[Company Code], [@company],
+				                'Month-End Close'[Month], [@month],
+				                'Month-End Close'[Statement Line], [@line]
+				            )
+				        )
+				    )
+				
+				RETURN
+				    UNION(
+				        SELECTCOLUMNS(
+				            FILTER( 'Supplier Invoices', 'Supplier Invoices'[Statement Line] = "Unassigned costs" ),
+				            "Check", "Invoice without a category",
+				            "Record", 'Supplier Invoices'[Invoice No],
+				            "Source", "Airtable",
+				            "Company Code", 'Supplier Invoices'[Company Code],
+				            "Record Date", 'Supplier Invoices'[Invoice Date],
+				            "Amount", 'Supplier Invoices'[Amount],
+				            "Currency Code", 'Supplier Invoices'[Currency Code],
+				            "In the Statement", "In Unassigned costs",
+				            "What to Do", "Choose a cost category"
+				        ),
+				        SELECTCOLUMNS(
+				            FILTER( 'Supplier Invoices', NOT 'Supplier Invoices'[Currency Code] IN _knownCurrencies ),
+				            "Check", "Currency without a rate",
+				            "Record", 'Supplier Invoices'[Invoice No],
+				            "Source", "Airtable",
+				            "Company Code", 'Supplier Invoices'[Company Code],
+				            "Record Date", 'Supplier Invoices'[Invoice Date],
+				            "Amount", 'Supplier Invoices'[Amount],
+				            "Currency Code", 'Supplier Invoices'[Currency Code],
+				            "In the Statement", "Left out",
+				            "What to Do", "Correct the currency or add a rate"
+				        ),
+				        SELECTCOLUMNS(
+				            'Rejected Invoices',
+				            "Check", 'Rejected Invoices'[Reason],
+				            "Record", 'Rejected Invoices'[Invoice No],
+				            "Source", "Airtable",
+				            "Company Code", 'Rejected Invoices'[Company Code],
+				            "Record Date", 'Rejected Invoices'[Invoice Date],
+				            "Amount", 'Rejected Invoices'[Amount],
+				            "Currency Code", 'Rejected Invoices'[Currency Code],
+				            "In the Statement", "Left out",
+				            "What to Do", IF( 'Rejected Invoices'[Reason] = "Duplicate invoice", "Delete the second record", "Correct the invoice date" )
+				        ),
+				        SELECTCOLUMNS(
+				            _missingLines,
+				            "Check", "Missing line in a workbook",
+				            "Record", FORMAT( [@month], "yyyy-mm" ) & " " & [@line],
+				            "Source", "SharePoint",
+				            "Company Code", [@company],
+				            "Record Date", [@month],
+				            "Amount", BLANK(),
+				            "Currency Code", [@currency],
+				            "In the Statement", "Missing",
+				            "What to Do", "Add the line to the workbook"
+				        )
+				    )
+

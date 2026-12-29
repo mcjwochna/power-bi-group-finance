@@ -1,0 +1,45 @@
+/// Product list from Airtable.
+table Product
+	lineageTag: b87bf7f0-8b0d-561b-9efc-cabec8531656
+
+	/// Key.
+	column 'Product Code'
+		dataType: string
+		isHidden
+		isKey
+		lineageTag: 0393253b-9024-5e27-ac57-63be31dd5e12
+		summarizeBy: none
+		sourceColumn: Product Code
+
+		annotation SummarizationSetBy = User
+
+	/// Product name.
+	column Product
+		dataType: string
+		lineageTag: 34322b80-da82-5efe-b46f-b4ab2edfa4df
+		summarizeBy: none
+		sourceColumn: Product
+
+		annotation SummarizationSetBy = User
+
+	/// Product category.
+	column Category
+		dataType: string
+		lineageTag: 7b18520d-c655-5442-b03a-20b2fa398d93
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = User
+
+	partition Product = m
+		mode: import
+		queryGroup: '5 Dimension tables'
+		source =
+				let
+				    Source = #"Product list",
+				    Result = Table.TransformColumnTypes(Source, {{"Product Code", type text}, {"Product", type text}, {"Category", type text}})
+				in
+				    Result
+
+	annotation PBI_ResultType = Table
+

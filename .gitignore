@@ -1,0 +1,4 @@
+.pbi/
+__pycache__/
+tests/*.csv
+~$*

@@ -1,0 +1,146 @@
+/// Order lines from BigQuery, in the currency of the order. One row per order line.
+table Sales
+	lineageTag: 9294cc5e-6936-5013-af70-240c6716cfab
+
+	/// Key to Calendar.
+	column 'Order Date'
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		displayFolder: Keys
+		lineageTag: d903916f-b24b-5d10-8b40-1d306536469b
+		summarizeBy: none
+		sourceColumn: Order Date
+
+		annotation SummarizationSetBy = User
+
+	/// Key to Company.
+	column 'Company Code'
+		dataType: string
+		isHidden
+		displayFolder: Keys
+		lineageTag: c04729b7-49ca-5275-b9b0-107a6d05e784
+		summarizeBy: none
+		sourceColumn: Company Code
+
+		annotation SummarizationSetBy = User
+
+	/// Key to Channel.
+	column 'Channel Code'
+		dataType: string
+		isHidden
+		displayFolder: Keys
+		lineageTag: 2deff3f0-bc3e-540a-8682-9deff59513b5
+		summarizeBy: none
+		sourceColumn: Channel Code
+
+		annotation SummarizationSetBy = User
+
+	/// Key to Product.
+	column 'Product Code'
+		dataType: string
+		isHidden
+		displayFolder: Keys
+		lineageTag: 7aa5776e-1237-5d71-8a43-7166a8edf3cd
+		summarizeBy: none
+		sourceColumn: Product Code
+
+		annotation SummarizationSetBy = User
+
+	/// Currency of the order.
+	column 'Currency Code'
+		dataType: string
+		isHidden
+		displayFolder: Keys
+		lineageTag: 2fce12c4-916e-5264-abf0-5f23e24f7ef2
+		summarizeBy: none
+		sourceColumn: Currency Code
+
+		annotation SummarizationSetBy = User
+
+	/// Units.
+	column Quantity
+		dataType: int64
+		isHidden
+		formatString: #,0
+		displayFolder: Amounts
+		lineageTag: aadbf100-ae3a-5150-9dfa-545199275f84
+		summarizeBy: none
+		sourceColumn: Quantity
+
+		annotation SummarizationSetBy = User
+
+	/// Price before discounts and returns.
+	column 'Gross Amount'
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		displayFolder: Amounts
+		lineageTag: eddb8e85-c341-552b-b315-d53e140ee522
+		summarizeBy: none
+		sourceColumn: Gross Amount
+
+		annotation SummarizationSetBy = User
+
+	/// Discount, as a positive amount.
+	column 'Discount Amount'
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		displayFolder: Amounts
+		lineageTag: 4cf4f577-507c-581d-8aa4-c33688372abd
+		summarizeBy: none
+		sourceColumn: Discount Amount
+
+		annotation SummarizationSetBy = User
+
+	/// Money paid back, as a positive amount.
+	column 'Return Amount'
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		displayFolder: Amounts
+		lineageTag: 8c34d917-dd4c-5a7e-b9ad-dedb3365987f
+		summarizeBy: none
+		sourceColumn: Return Amount
+
+		annotation SummarizationSetBy = User
+
+	/// Purchase cost, as a positive amount.
+	column 'Product Cost'
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		displayFolder: Amounts
+		lineageTag: cf1d6c10-6ed3-5672-81b3-3b64472f559b
+		summarizeBy: none
+		sourceColumn: Product Cost
+
+		annotation SummarizationSetBy = User
+
+	partition Sales = m
+		mode: import
+		queryGroup: '4 Fact tables'
+		source =
+				let
+				    // 1. Source
+				    Combined = #"Order lines",
+				
+				    // 2. Only the columns that the reports use
+				    Selected = Table.SelectColumns(Combined, {"order_date", "company_code", "channel_code", "product_code",
+				        "currency_code", "quantity", "gross_amount", "discount_amount", "return_amount", "product_cost"}),
+				    Renamed = Table.RenameColumns(Selected, {
+				        {"order_date", "Order Date"}, {"company_code", "Company Code"}, {"channel_code", "Channel Code"},
+				        {"product_code", "Product Code"}, {"currency_code", "Currency Code"}, {"quantity", "Quantity"},
+				        {"gross_amount", "Gross Amount"}, {"discount_amount", "Discount Amount"},
+				        {"return_amount", "Return Amount"}, {"product_cost", "Product Cost"}}),
+				    Result = Table.TransformColumnTypes(Renamed, {
+				        {"Order Date", type date}, {"Company Code", type text}, {"Channel Code", type text},
+				        {"Product Code", type text}, {"Currency Code", type text}, {"Quantity", Int64.Type},
+				        {"Gross Amount", type number}, {"Discount Amount", type number},
+				        {"Return Amount", type number}, {"Product Cost", type number}}, "en-US")
+				in
+				    Result
+
+	annotation PBI_ResultType = Table
+

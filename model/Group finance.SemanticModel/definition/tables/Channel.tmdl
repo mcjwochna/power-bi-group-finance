@@ -1,0 +1,33 @@
+/// Where the customer bought.
+table Channel
+	lineageTag: 7a977839-681a-55e4-8707-7608cbed20e2
+
+	/// Key.
+	column 'Channel Code'
+		dataType: string
+		isHidden
+		isKey
+		lineageTag: d2e95c08-084f-5fcb-811a-72e99da20f32
+		summarizeBy: none
+		sourceColumn: Channel Code
+
+		annotation SummarizationSetBy = User
+
+	/// Store, web shop or marketplace.
+	column Channel
+		dataType: string
+		lineageTag: 020535a2-bb90-5deb-bd26-c751a8e80368
+		summarizeBy: none
+		sourceColumn: Channel
+
+		annotation SummarizationSetBy = User
+
+	partition Channel = m
+		mode: import
+		queryGroup: '5 Dimension tables'
+		source =
+				#table(type table [Channel Code = text, Channel = text], {
+				    {"STORE", "Stores"}, {"WEB", "Web shop"}, {"MARKET", "Marketplace"}})
+
+	annotation PBI_ResultType = Table
+

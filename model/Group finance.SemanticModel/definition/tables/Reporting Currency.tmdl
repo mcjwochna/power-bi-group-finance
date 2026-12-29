@@ -1,0 +1,21 @@
+/// Currency that the reader picks for the whole report.
+table 'Reporting Currency'
+	lineageTag: 0a338b41-d606-5cf1-9b54-1e3aaaf11672
+
+	/// EUR, GBP or USD.
+	column Currency
+		dataType: string
+		isKey
+		lineageTag: e14e7790-8a70-5a8d-a8ae-5540dd3a130f
+		summarizeBy: none
+		sourceColumn: Currency
+
+		annotation SummarizationSetBy = User
+
+	partition 'Reporting Currency' = m
+		mode: import
+		queryGroup: '6 Report settings'
+		source = #table(type table [Currency = text], {{"EUR"}, {"GBP"}, {"USD"}})
+
+	annotation PBI_ResultType = Table
+

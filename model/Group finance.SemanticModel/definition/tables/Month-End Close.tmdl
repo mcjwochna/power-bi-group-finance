@@ -1,0 +1,80 @@
+/// Rent, salaries, depreciation, interest and tax from the month-end workbooks on SharePoint. One row per company, month and line.
+table 'Month-End Close'
+	lineageTag: cb2e45f0-d268-5a87-aa66-928e8f3a02e2
+
+	/// Key to Company.
+	column 'Company Code'
+		dataType: string
+		isHidden
+		displayFolder: Keys
+		lineageTag: c336232e-ffa5-559a-b14f-3c36ba408fe6
+		summarizeBy: none
+		sourceColumn: Company Code
+
+		annotation SummarizationSetBy = User
+
+	/// Key to Calendar.
+	column Month
+		dataType: dateTime
+		isHidden
+		formatString: mmm yyyy
+		displayFolder: Keys
+		lineageTag: 4b9713cb-8151-5f8b-b8f9-8da06ae65c5d
+		summarizeBy: none
+		sourceColumn: Month
+
+		annotation SummarizationSetBy = User
+
+	/// Key to Income Statement.
+	column 'Statement Line'
+		dataType: string
+		isHidden
+		displayFolder: Keys
+		lineageTag: ae28347a-57e3-5a64-a800-e21deba7ea3e
+		summarizeBy: none
+		sourceColumn: Statement Line
+
+		annotation SummarizationSetBy = User
+
+	/// Cost in the currency of the company.
+	column Amount
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		displayFolder: Amounts
+		lineageTag: 572b7267-ce47-5ff6-af88-18085f91bd60
+		summarizeBy: none
+		sourceColumn: Amount
+
+		annotation SummarizationSetBy = User
+
+	/// Currency of the workbook.
+	column 'Currency Code'
+		dataType: string
+		isHidden
+		displayFolder: Keys
+		lineageTag: 4e02b0df-61bd-5116-a5c4-51293fa70928
+		summarizeBy: none
+		sourceColumn: Currency Code
+
+		annotation SummarizationSetBy = User
+
+	partition 'Month-End Close' = m
+		mode: import
+		queryGroup: '4 Fact tables'
+		source =
+				let
+				    // 1. Source
+				    Combined = #"Month-end files",
+				
+				    // 2. Names and types
+				    Renamed = Table.RenameColumns(Combined, {{"Position", "Statement Line"}, {"Currency", "Currency Code"}}),
+				    Result = Table.TransformColumnTypes(
+				        Table.SelectColumns(Renamed, {"Company Code", "Month", "Statement Line", "Amount", "Currency Code"}), {
+				        {"Company Code", type text}, {"Month", type date}, {"Statement Line", type text},
+				        {"Amount", type number}, {"Currency Code", type text}})
+				in
+				    Result
+
+	annotation PBI_ResultType = Table
+

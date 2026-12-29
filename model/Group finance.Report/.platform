@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "Group finance"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "d7c0433d-c57d-5f80-8319-104dff66fab5"
+  }
+}

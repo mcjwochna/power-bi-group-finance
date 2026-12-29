@@ -1,0 +1,390 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 0,
+            "y": 0
+          },
+          "nodeIndex": "Calendar",
+          "nodeLineageTag": "5cbffa06-3f5a-5ea5-8c99-4391f71ed788",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 290,
+            "y": 0
+          },
+          "nodeIndex": "Company",
+          "nodeLineageTag": "8711bd9d-1a7d-50f1-9f6e-58d082431bd5",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 1
+        },
+        {
+          "location": {
+            "x": 580,
+            "y": 0
+          },
+          "nodeIndex": "Channel",
+          "nodeLineageTag": "7a977839-681a-55e4-8707-7608cbed20e2",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 2
+        },
+        {
+          "location": {
+            "x": 870,
+            "y": 0
+          },
+          "nodeIndex": "Product",
+          "nodeLineageTag": "b87bf7f0-8b0d-561b-9efc-cabec8531656",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 3
+        },
+        {
+          "location": {
+            "x": 1160,
+            "y": 0
+          },
+          "nodeIndex": "Income Statement",
+          "nodeLineageTag": "8fe143f0-d2d2-59f6-bedf-6f86f011e3f6",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 4
+        },
+        {
+          "location": {
+            "x": 1450,
+            "y": 0
+          },
+          "nodeIndex": "Reporting Currency",
+          "nodeLineageTag": "0a338b41-d606-5cf1-9b54-1e3aaaf11672",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 5
+        },
+        {
+          "location": {
+            "x": 0,
+            "y": 380
+          },
+          "nodeIndex": "Sales",
+          "nodeLineageTag": "9294cc5e-6936-5013-af70-240c6716cfab",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 6
+        },
+        {
+          "location": {
+            "x": 290,
+            "y": 380
+          },
+          "nodeIndex": "Supplier Invoices",
+          "nodeLineageTag": "b67ef37c-50b8-56f8-b491-bf00187ec066",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 7
+        },
+        {
+          "location": {
+            "x": 580,
+            "y": 380
+          },
+          "nodeIndex": "Month-End Close",
+          "nodeLineageTag": "cb2e45f0-d268-5a87-aa66-928e8f3a02e2",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 8
+        },
+        {
+          "location": {
+            "x": 870,
+            "y": 380
+          },
+          "nodeIndex": "Budget",
+          "nodeLineageTag": "f140e393-b8f7-54fa-8772-380b036aae98",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 9
+        },
+        {
+          "location": {
+            "x": 1160,
+            "y": 380
+          },
+          "nodeIndex": "Statement Totals",
+          "nodeLineageTag": "35c97945-bb23-5b50-9e75-5fc9a4a399f0",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 10
+        },
+        {
+          "location": {
+            "x": 0,
+            "y": 760
+          },
+          "nodeIndex": "Data Checks",
+          "nodeLineageTag": "f82ec133-8379-5b3a-a4cd-2fae180da262",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 11
+        },
+        {
+          "location": {
+            "x": 290,
+            "y": 760
+          },
+          "nodeIndex": "Rejected Invoices",
+          "nodeLineageTag": "51f7a6db-c28d-5f96-850d-96987e56b4c1",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 12
+        },
+        {
+          "location": {
+            "x": 580,
+            "y": 760
+          },
+          "nodeIndex": "Exchange Rates",
+          "nodeLineageTag": "65c59a2d-96d7-5423-94fe-f73e418f0ded",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 13
+        },
+        {
+          "location": {
+            "x": 870,
+            "y": 760
+          },
+          "nodeIndex": "Statement Columns",
+          "nodeLineageTag": "cb22a02b-b309-562b-b907-f29363c40012",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 14
+        },
+        {
+          "location": {
+            "x": 1160,
+            "y": 760
+          },
+          "nodeIndex": "_Measures",
+          "nodeLineageTag": "9911c15a-6e15-5f41-ab72-3ab266b8ef94",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 15
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 80,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    },
+    {
+      "ordinal": 1,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 0,
+            "y": 0
+          },
+          "nodeIndex": "Calendar",
+          "nodeLineageTag": "5cbffa06-3f5a-5ea5-8c99-4391f71ed788",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 290,
+            "y": 0
+          },
+          "nodeIndex": "Company",
+          "nodeLineageTag": "8711bd9d-1a7d-50f1-9f6e-58d082431bd5",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 1
+        },
+        {
+          "location": {
+            "x": 580,
+            "y": 0
+          },
+          "nodeIndex": "Channel",
+          "nodeLineageTag": "7a977839-681a-55e4-8707-7608cbed20e2",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 2
+        },
+        {
+          "location": {
+            "x": 870,
+            "y": 0
+          },
+          "nodeIndex": "Product",
+          "nodeLineageTag": "b87bf7f0-8b0d-561b-9efc-cabec8531656",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 3
+        },
+        {
+          "location": {
+            "x": 0,
+            "y": 380
+          },
+          "nodeIndex": "Sales",
+          "nodeLineageTag": "9294cc5e-6936-5013-af70-240c6716cfab",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 4
+        }
+      ],
+      "name": "Sales model",
+      "zoomValue": 80,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    },
+    {
+      "ordinal": 2,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 0,
+            "y": 0
+          },
+          "nodeIndex": "Calendar",
+          "nodeLineageTag": "5cbffa06-3f5a-5ea5-8c99-4391f71ed788",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 290,
+            "y": 0
+          },
+          "nodeIndex": "Company",
+          "nodeLineageTag": "8711bd9d-1a7d-50f1-9f6e-58d082431bd5",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 1
+        },
+        {
+          "location": {
+            "x": 580,
+            "y": 0
+          },
+          "nodeIndex": "Income Statement",
+          "nodeLineageTag": "8fe143f0-d2d2-59f6-bedf-6f86f011e3f6",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 2
+        },
+        {
+          "location": {
+            "x": 870,
+            "y": 0
+          },
+          "nodeIndex": "Reporting Currency",
+          "nodeLineageTag": "0a338b41-d606-5cf1-9b54-1e3aaaf11672",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 3
+        },
+        {
+          "location": {
+            "x": 0,
+            "y": 380
+          },
+          "nodeIndex": "Statement Totals",
+          "nodeLineageTag": "35c97945-bb23-5b50-9e75-5fc9a4a399f0",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 4
+        }
+      ],
+      "name": "Statement model",
+      "zoomValue": 80,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

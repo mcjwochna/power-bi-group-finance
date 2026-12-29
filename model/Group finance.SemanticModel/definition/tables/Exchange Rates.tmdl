@@ -1,0 +1,66 @@
+/// Monthly rates from Google Sheets. One row per month, currency and reporting currency.
+table 'Exchange Rates'
+	isHidden
+	lineageTag: 65c59a2d-96d7-5423-94fe-f73e418f0ded
+
+	/// First day of the month.
+	column Month
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: 86ccabae-bb66-528e-8102-60b9066d6189
+		summarizeBy: none
+		sourceColumn: Month
+
+		annotation SummarizationSetBy = User
+
+	/// Currency of the source amount.
+	column 'Currency Code'
+		dataType: string
+		lineageTag: 2ebc4719-f00f-5973-af32-ad16e238afb4
+		summarizeBy: none
+		sourceColumn: Currency Code
+
+		annotation SummarizationSetBy = User
+
+	/// Currency that the reader picks.
+	column 'Reporting Currency'
+		dataType: string
+		lineageTag: 961602d1-ba94-5934-8aa0-f81fc771f678
+		summarizeBy: none
+		sourceColumn: Reporting Currency
+
+		annotation SummarizationSetBy = User
+
+	/// Reporting currency for one unit of the source currency.
+	column Rate
+		dataType: double
+		formatString: 0.000000
+		lineageTag: b19db4bb-d2e1-5316-b4bf-d6a9ee937db5
+		summarizeBy: none
+		sourceColumn: Rate
+
+		annotation SummarizationSetBy = User
+
+	partition 'Exchange Rates' = m
+		mode: import
+		queryGroup: '4 Fact tables'
+		source =
+				let
+				    // 1. Source
+				    Headers = #"Rate sheet",
+				    Typed = Table.TransformColumnTypes(Headers, {{"currency", type text}, {"eur_rate", type number}}, "en-US"),
+				    Rates = Table.Buffer(Table.TransformColumns(Typed, {{"month", each Date.FromText(_ & "-01", [Format = "yyyy-MM-dd"]), type date}})),
+				
+				    // 2. The same rate for each reporting currency
+				    Reporting = Table.RenameColumns(
+				        Table.SelectRows(Rates, each List.Contains({"EUR", "GBP", "USD"}, [currency])),
+				        {{"month", "rate_month"}, {"currency", "Reporting Currency"}, {"eur_rate", "reporting_rate"}}),
+				    Joined = Table.Join(Rates, {"month"}, Reporting, {"rate_month"}),
+				    WithRate = Table.AddColumn(Joined, "Rate", each [eur_rate] / [reporting_rate], type number),
+				    Renamed = Table.RenameColumns(WithRate, {{"month", "Month"}, {"currency", "Currency Code"}}),
+				    Result = Table.SelectColumns(Renamed, {"Month", "Currency Code", "Reporting Currency", "Rate"})
+				in
+				    Result
+
+	annotation PBI_ResultType = Table
+
