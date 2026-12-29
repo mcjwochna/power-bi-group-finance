@@ -48,7 +48,7 @@ queryGroup '6 Report settings'
 
 annotation __PBI_TimeIntelligenceEnabled = 0
 
-annotation PBI_QueryOrder = ["DataFolder", "LastClosedMonth", "AirtableTable", "Checked invoices", "Product list", "Order lines", "Month-end files", "Budget sheet", "Rate sheet", "Calendar", "Company", "Channel", "Product", "Income Statement", "Reporting Currency", "Statement Columns", "Sales", "Supplier Invoices", "Rejected Invoices", "Month-End Close", "Budget", "Exchange Rates", "_Measures"]
+annotation PBI_QueryOrder = ["DataFolder", "LastClosedMonth", "RangeStart", "RangeEnd", "AirtableTable", "Checked invoices", "Product list", "Order lines", "Month-end files", "Budget sheet", "Rate sheet", "Calendar", "Company", "Channel", "Product", "Income Statement", "Reporting Currency", "Statement Columns", "Sales", "Supplier Invoices", "Rejected Invoices", "Month-End Close", "Budget", "Exchange Rates", "_Measures"]
 
 annotation PBI_ProTooling = ["DevMode"]
 

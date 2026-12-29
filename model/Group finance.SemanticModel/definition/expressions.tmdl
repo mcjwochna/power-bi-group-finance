@@ -12,6 +12,20 @@ expression LastClosedMonth = #date(2026, 11, 1) meta [IsParameterQuery=true, Typ
 
 	annotation PBI_NavigationStepName = Navigation
 
+/// First month of order lines to load. Incremental refresh sets it for each partition.
+expression RangeStart = #datetime(2024, 1, 1, 0, 0, 0) meta [IsParameterQuery=true, Type="DateTime", IsParameterQueryRequired=true]
+	lineageTag: 29321b25-882f-5990-8fe6-b2811a0baa73
+	queryGroup: '1 Parameters'
+
+	annotation PBI_NavigationStepName = Navigation
+
+/// First day after the last month of order lines to load. Incremental refresh sets it for each partition.
+expression RangeEnd = #datetime(2027, 1, 1, 0, 0, 0) meta [IsParameterQuery=true, Type="DateTime", IsParameterQueryRequired=true]
+	lineageTag: 296b737c-e782-570e-8478-29f5913c656e
+	queryGroup: '1 Parameters'
+
+	annotation PBI_NavigationStepName = Navigation
+
 /// Reads all pages of one Airtable table. Collects the field names first, because Airtable leaves out empty fields.
 expression AirtableTable =
 		(TableName as text) as table =>
@@ -69,15 +83,25 @@ expression 'Checked invoices' =
 
 	annotation PBI_NavigationStepName = Navigation
 
-/// All order lines from the monthly BigQuery exports. Not loaded.
+/// Order lines from the monthly BigQuery exports, for the months from FirstMonth to the month before EndMonth. The other files are not opened.
 expression 'Order lines' =
+		(FirstMonth as datetime, EndMonth as datetime) as table =>
 		let
 		    // One gzip file per month, as BigQuery exports them
 		    Files = Table.SelectRows(Folder.Files(DataFolder & "\bigquery"), each Text.EndsWith([Name], ".csv.gz")),
+		
+		    // Only the months to load, from the file name. The other files are never opened
+		    InRange = Table.SelectRows(Files, each
+		        let Month = DateTime.FromText(Text.Middle([Name], 12, 7) & "-01", [Format = "yyyy-MM-dd"])
+		        in Month >= FirstMonth and Month < EndMonth),
 		    ReadFile = (content as binary) as table => Table.PromoteHeaders(
 		        Csv.Document(Binary.Decompress(content, Compression.GZip), [Delimiter = ",", Encoding = 65001]),
 		        [PromoteAllScalars = true]),
-		    Combined = Table.Combine(List.Transform(Files[Content], ReadFile))
+		
+		    // The column names keep the table valid when a month has no file yet
+		    Columns = {"order_date", "company_code", "channel_code", "country_code", "product_code", "currency_code",
+		        "quantity", "gross_amount", "discount_amount", "return_amount", "product_cost"},
+		    Combined = Table.Combine(List.Transform(InRange[Content], ReadFile), Columns)
 		in
 		    Combined
 	lineageTag: c179b5df-71e3-5bc4-ae96-89f7a82a83fa

@@ -35,6 +35,10 @@ EXPRESSIONS = [
      f'"{DATA}" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]'),
     ("LastClosedMonth", "1 Parameters", "First day of the last month that accounting closed.",
      '#date(2026, 11, 1) meta [IsParameterQuery=true, Type="Date", IsParameterQueryRequired=true]'),
+    ("RangeStart", "1 Parameters", "First month of order lines to load. Incremental refresh sets it for each partition.",
+     '#datetime(2024, 1, 1, 0, 0, 0) meta [IsParameterQuery=true, Type="DateTime", IsParameterQueryRequired=true]'),
+    ("RangeEnd", "1 Parameters", "First day after the last month of order lines to load. Incremental refresh sets it for each partition.",
+     '#datetime(2027, 1, 1, 0, 0, 0) meta [IsParameterQuery=true, Type="DateTime", IsParameterQueryRequired=true]'),
     ("AirtableTable", "2 Functions",
      "Reads all pages of one Airtable table. Collects the field names first, because Airtable leaves out empty fields.",
      '''
@@ -92,15 +96,25 @@ let
 in
     Source'''),
     ("Order lines", "3 Sources\\BigQuery",
-     "All order lines from the monthly BigQuery exports. Not loaded.",
+     "Order lines from the monthly BigQuery exports, for the months from FirstMonth to the month before EndMonth. The other files are not opened.",
      '''
+(FirstMonth as datetime, EndMonth as datetime) as table =>
 let
     // One gzip file per month, as BigQuery exports them
     Files = Table.SelectRows(Folder.Files(DataFolder & "\\bigquery"), each Text.EndsWith([Name], ".csv.gz")),
+
+    // Only the months to load, from the file name. The other files are never opened
+    InRange = Table.SelectRows(Files, each
+        let Month = DateTime.FromText(Text.Middle([Name], 12, 7) & "-01", [Format = "yyyy-MM-dd"])
+        in Month >= FirstMonth and Month < EndMonth),
     ReadFile = (content as binary) as table => Table.PromoteHeaders(
         Csv.Document(Binary.Decompress(content, Compression.GZip), [Delimiter = ",", Encoding = 65001]),
         [PromoteAllScalars = true]),
-    Combined = Table.Combine(List.Transform(Files[Content], ReadFile))
+
+    // The column names keep the table valid when a month has no file yet
+    Columns = {"order_date", "company_code", "channel_code", "country_code", "product_code", "currency_code",
+        "quantity", "gross_amount", "discount_amount", "return_amount", "product_cost"},
+    Combined = Table.Combine(List.Transform(InRange[Content], ReadFile), Columns)
 in
     Combined'''),
     ("Month-end files", "3 Sources\\SharePoint",
@@ -246,7 +260,7 @@ let
     Result = #table(type table [Column = text, Column Order = Int64.Type, Month Number = Int64.Type, Kind = text], Months & Others)
 in
     Result'''),
-    "Sales": dict(group="4 Fact tables", desc="Order lines from BigQuery, in the currency of the order. One row per order line.", columns=[
+    "Sales": dict(group="4 Fact tables", desc="Order lines from BigQuery, in the currency of the order. One row per order line. Incremental refresh: keeps 3 full years and the current one, and loads again the current month and the three before it.", columns=[
         ("Order Date", D, dict(fmt=DATE, hidden=True, folder="Keys", desc="Key to Calendar.")),
         ("Company Code", S, dict(hidden=True, folder="Keys", desc="Key to Company.")),
         ("Channel Code", S, dict(hidden=True, folder="Keys", desc="Key to Channel.")),
@@ -260,7 +274,7 @@ in
     ], m='''
 let
     // 1. Source
-    Combined = #"Order lines",
+    Combined = #"Order lines"(RangeStart, RangeEnd),
 
     // 2. Only the columns that the reports use
     Selected = Table.SelectColumns(Combined, {"order_date", "company_code", "channel_code", "product_code",
@@ -789,6 +803,10 @@ def table_tmdl(name, t):
     out.append(f"\tlineageTag: {tag(name)}\n")
     if name == "Calendar":
         out.insert(-1, "\tdataCategory: Time")
+    if name == "Sales":  # Power BI creates the partitions after the first refresh in the service
+        out.append("\trefreshPolicy\n\t\tpolicyType: basic\n\t\trollingWindowGranularity: year\n\t\trollingWindowPeriods: 3\n"
+                   "\t\tincrementalGranularity: month\n\t\tincrementalPeriods: 3\n"
+                   f"\t\tsourceExpression = ```\n{indent(t['m'], 4)}\n\t\t\t\t```\n")
     out += [column_tmdl(name, *c, "dax" in t) for c in t["columns"]]
     if name == "Income Statement":
         out.append(f"\t/// Section, then line. Used in the rows of the income statement.\n\thierarchy 'Statement Rows'\n\t\tlineageTag: {tag('h')}\n\n"
