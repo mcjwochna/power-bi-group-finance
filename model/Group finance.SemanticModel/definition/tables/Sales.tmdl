@@ -9,25 +9,25 @@ table Sales
 		incrementalGranularity: month
 		incrementalPeriods: 3
 		sourceExpression =
-				let
-				    // 1. Source
-				    Combined = #"Order lines"(RangeStart, RangeEnd),
-				
-				    // 2. Only the columns that the reports use
-				    Selected = Table.SelectColumns(Combined, {"order_date", "company_code", "channel_code", "product_code",
-				        "currency_code", "quantity", "gross_amount", "discount_amount", "return_amount", "product_cost"}),
-				    Renamed = Table.RenameColumns(Selected, {
-				        {"order_date", "Order Date"}, {"company_code", "Company Code"}, {"channel_code", "Channel Code"},
-				        {"product_code", "Product Code"}, {"currency_code", "Currency Code"}, {"quantity", "Quantity"},
-				        {"gross_amount", "Gross Amount"}, {"discount_amount", "Discount Amount"},
-				        {"return_amount", "Return Amount"}, {"product_cost", "Product Cost"}}),
-				    Result = Table.TransformColumnTypes(Renamed, {
-				        {"Order Date", type date}, {"Company Code", type text}, {"Channel Code", type text},
-				        {"Product Code", type text}, {"Currency Code", type text}, {"Quantity", Int64.Type},
-				        {"Gross Amount", type number}, {"Discount Amount", type number},
-				        {"Return Amount", type number}, {"Product Cost", type number}}, "en-US")
-				in
-				    Result
+			let
+			    // 1. Source
+			    Combined = #"Order lines"(RangeStart, RangeEnd),
+			
+			    // 2. Only the columns that the reports use
+			    Selected = Table.SelectColumns(Combined, {"order_date", "company_code", "channel_code", "product_code",
+			        "currency_code", "quantity", "gross_amount", "discount_amount", "return_amount", "product_cost"}),
+			    Renamed = Table.RenameColumns(Selected, {
+			        {"order_date", "Order Date"}, {"company_code", "Company Code"}, {"channel_code", "Channel Code"},
+			        {"product_code", "Product Code"}, {"currency_code", "Currency Code"}, {"quantity", "Quantity"},
+			        {"gross_amount", "Gross Amount"}, {"discount_amount", "Discount Amount"},
+			        {"return_amount", "Return Amount"}, {"product_cost", "Product Cost"}}),
+			    Result = Table.TransformColumnTypes(Renamed, {
+			        {"Order Date", type date}, {"Company Code", type text}, {"Channel Code", type text},
+			        {"Product Code", type text}, {"Currency Code", type text}, {"Quantity", Int64.Type},
+			        {"Gross Amount", type number}, {"Discount Amount", type number},
+			        {"Return Amount", type number}, {"Product Cost", type number}}, "en-US")
+			in
+			    Result
 
 	/// Key to Calendar.
 	column 'Order Date'
