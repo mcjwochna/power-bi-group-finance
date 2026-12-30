@@ -14,7 +14,7 @@ A group of three companies sells outdoor equipment. Each month somebody copies n
 
 ![The spreadsheet that the report replaces](docs/report-before.png)
 
-The sheet adds pounds to euros and counts two invoices twice. The yearly EBITDA is wrong by about 34,000 euros, and nothing in the sheet shows it. You can open it: [`before`](before).
+The sheet adds pounds to euros and counts two invoices twice. EBITDA for January to November 2026 is wrong by about 34,000 euros, and nothing in the sheet shows it. You can open it: [`before`](before).
 
 ## The solution
 
